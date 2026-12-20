@@ -28,3 +28,6 @@ secrets.properties
 .externalNativeBuild
 .cxx
 local.properties
+
+# Build outputs from all Gradle modules
+**/build/
