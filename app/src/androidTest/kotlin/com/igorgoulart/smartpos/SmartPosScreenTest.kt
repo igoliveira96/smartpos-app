@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -46,16 +47,19 @@ class SmartPosScreenTest {
                 )
             }
         }
+        compose.onNodeWithTag("smartpos-logo").assertIsDisplayed()
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("operador@example.com")
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
         compose.onNodeWithContentDescription("Mostrar senha").performClick()
         compose.onNodeWithContentDescription("Ocultar senha").assertIsDisplayed()
         compose.onNodeWithText("Entrar").performScrollTo().performClick()
         compose.onNodeWithText("Olá").assertIsDisplayed()
+        compose.onNodeWithTag("smartpos-logo").assertIsDisplayed()
         assertEquals("operador@example.com", submittedEmail)
         assertEquals("test-password", submittedPassword)
         compose.onNodeWithText("Sair da conta").performClick()
         compose.onNodeWithText("Entre para começar").assertIsDisplayed()
+        compose.onNodeWithTag("smartpos-logo").assertIsDisplayed()
         compose.onNodeWithText("Entrar").assertIsDisplayed()
     }
 
