@@ -57,7 +57,7 @@ Português é o padrão quando não há um idioma compatível. As variantes regi
 
 Datas e separadores numéricos acompanham o idioma de exibição. A moeda continua sendo o real brasileiro (BRL), sem conversão; nomes de produtos, unidades, formas de pagamento e dados digitados pelo operador são preservados como recebidos. A entrada de decimais aceita vírgula ou ponto e mantém o formato da API. Mensagens retidas em ViewModels são resolvidas ao renderizar, permitindo atualizar o idioma após recriar a Activity.
 
-Os textos ficam em `core/ui/src/main/res/values*/strings.xml`, com plurais e argumentos posicionais. `LocalizationCatalogTest` verifica a cobertura e os argumentos dos catálogos; `LocaleFormattingTest` verifica os formatos e valores monetários. `LocalizationTest` exercita inglês e espanhol em contextos Android isolados, incluindo troca de idioma, acessibilidade, teclado numérico e comprovantes, com telas limitadas a 360 × 640. Os testes anteriores usam português apenas no processo de instrumentação, sem mudar o idioma do aparelho.
+Os textos ficam em `core/ui/src/main/res/values*/strings.xml`, com plurais e argumentos posicionais. `LocalizationCatalogTest` verifica a cobertura e os argumentos dos catálogos; `LocaleFormattingTest` verifica os formatos e valores monetários. `LocalizationTest` exercita inglês e espanhol em contextos Android isolados, incluindo troca de idioma, acessibilidade, rascunho de venda e comprovantes, com telas limitadas a 360 × 640. Os testes anteriores usam português apenas no processo de instrumentação, sem mudar o idioma do aparelho.
 
 Os testes de localização cobrem inglês e espanhol e incluem os fluxos de autenticação, conta, produtos e vendas.
 
@@ -102,9 +102,9 @@ O cadastro envia `POST /api/v1/products`, associa o produto à unidade com preç
 
 Se uma etapa falhar após criar o produto, o formulário preserva o progresso enquanto o app estiver aberto. Uma resposta perdida na associação é conferida por GET antes de repetir a associação. Uma entrada inicial de estoque com resultado incerto só é conferida no histórico de movimentos por referência; ela não é repetida automaticamente, evitando duplicar o saldo. Ao trocar de unidade, sair da conta ou encerrar o processo, esse progresso em memória é descartado; consulte o cadastro e o estoque antes de repetir um cadastro incompleto.
 
-A área Nova venda oferece teclado numérico em centavos, apagar dígito, limpar valor e selecionar quantidades inteiras de produtos disponíveis. O total soma o valor avulso digitado e os produtos confirmados, usando centavos inteiros e `BigDecimal` na API. Limpar o teclado preserva os produtos; a lixeira confirma a remoção do rascunho inteiro.
+A área Nova venda permite selecionar produtos disponíveis no catálogo da unidade e suas quantidades inteiras. O rascunho mostra os produtos, quantidades, preços e total calculado em centavos inteiros, usando `BigDecimal` na API. É possível editar a seleção ou confirmar a limpeza do rascunho inteiro.
 
-O rascunho é mantido em memória, inclusive durante a recriação da Activity, e é descartado ao trocar de unidade, sair da conta ou encerrar o processo. Continuar fica disponível quando há de 1 a 100 produtos e o valor avulso é zero. A API exige itens do catálogo e calcula os preços e totais; valores avulsos não são descartados nem convertidos em produtos automaticamente. Até confirmar a revisão, nenhuma venda ou movimentação de estoque é enviada.
+O rascunho é mantido em memória, inclusive durante a recriação da Activity, e é descartado ao trocar de unidade, sair da conta ou encerrar o processo. Continuar fica disponível quando há de 1 a 100 produtos distintos e o total respeita o limite monetário. A API exige itens do catálogo, recebe seus identificadores e quantidades e calcula os preços e totais. Até confirmar a revisão, nenhuma venda ou movimentação de estoque é enviada.
 
 Capturas renderizadas com dados de teste: [cadastro](docs/product-form-implemented.png), [produtos](docs/products-implemented.png) e [rascunho](docs/sale-draft-implemented.png).
 

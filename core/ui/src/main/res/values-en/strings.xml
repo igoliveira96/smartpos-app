@@ -58,16 +58,12 @@
     <string name="new_sale">New sale</string>
     <string name="clear_draft">Clear draft</string>
     <string name="sale_amount">Sale amount</string>
-    <string name="manual_amount">Manual amount</string>
     <string name="add_products">Add products</string>
-    <string name="clear">Clear</string>
-    <string name="delete_digit">Delete last digit</string>
     <string name="sale_total">Sale total</string>
     <string name="continue_action">Continue</string>
-    <string name="clear_manual_amount">Clear the manual amount to continue.</string>
     <string name="draft_not_started">Draft · sale not started</string>
     <string name="clear_draft_question">Clear draft?</string>
-    <string name="clear_draft_explanation">The entered amount and selected products will be removed.</string>
+    <string name="clear_draft_explanation">The selected products will be removed.</string>
     <string name="keep_draft">Keep draft</string>
     <string name="back">Back</string>
     <string name="saving">Saving…</string>
@@ -205,7 +201,6 @@
     <string name="status_canceled">Canceled</string>
     <string name="status_refunded">Refunded</string>
     <string name="check_previous_attempt">Check the result of the previous attempt before starting another sale.</string>
-    <string name="catalog_only">The backend only accepts catalog products. Remove the manual amount to continue.</string>
     <string name="select_at_least_one">Select at least one product.</string>
     <string name="sale_product_limit">A sale can contain up to 100 different products.</string>
     <string name="discount_invalid">Check the products and enter a discount between zero and the subtotal.</string>
@@ -232,9 +227,5 @@
     <plurals name="products_count">
         <item quantity="one">%1$d product</item>
         <item quantity="other">%1$d products</item>
-    </plurals>
-    <plurals name="items_total">
-        <item quantity="one">%1$d item · %2$s</item>
-        <item quantity="other">%1$d items · %2$s</item>
     </plurals>
 </resources>

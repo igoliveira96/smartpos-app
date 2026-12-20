@@ -10,6 +10,7 @@ import com.igorgoulart.smartpos.data.StoreUnit
 import com.igorgoulart.smartpos.data.products.DecimalSerializer
 import com.igorgoulart.smartpos.data.remote.ApiException
 import com.igorgoulart.smartpos.data.sales.*
+import com.igorgoulart.smartpos.ui.commerce.MAX_CENTS
 import com.igorgoulart.smartpos.ui.commerce.SaleDraft
 import com.igorgoulart.smartpos.ui.commerce.decimalInput
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -153,9 +154,10 @@ class SalesViewModel @Inject constructor(
             return
         }
         val error = when {
-            draft.manualCents != 0L -> UiText(R.string.catalog_only)
             draft.lines.isEmpty() -> UiText(R.string.select_at_least_one)
             draft.lines.size > 100 -> UiText(R.string.sale_product_limit)
+            draft.lines.any { it.quantity <= 0 } -> UiText(R.string.quantity_unavailable)
+            draft.totalCents > MAX_CENTS -> UiText(R.string.total_limit_exceeded)
             else -> null
         }
         current.update { it.copy(page = SalesPage.REVIEW, sale = null, selectedMethod = null, received = "", error = error,

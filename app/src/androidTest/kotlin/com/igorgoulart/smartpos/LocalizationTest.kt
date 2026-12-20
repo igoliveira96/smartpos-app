@@ -20,6 +20,9 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import com.igorgoulart.smartpos.data.*
 import com.igorgoulart.smartpos.data.products.ProductDataSource
+import com.igorgoulart.smartpos.data.products.ProductDto
+import com.igorgoulart.smartpos.data.products.SaleProduct
+import com.igorgoulart.smartpos.data.products.UnitProductDto
 import com.igorgoulart.smartpos.data.sales.*
 import com.igorgoulart.smartpos.ui.*
 import com.igorgoulart.smartpos.ui.commerce.*
@@ -106,26 +109,31 @@ class LocalizationTest(private val language: String) {
         compose.onNodeWithText(profile.name).assertIsDisplayed()
     }
 
-    @Test fun productCountsFormsAndKeypadActionsAreLocalized() {
+    @Test fun productCountsFormsAndDraftActionsAreLocalized() {
         lateinit var model: CommerceViewModel
         var page by mutableStateOf(CommercePage.PRODUCTS)
+        var draft by mutableStateOf(SaleDraft())
         compose.runOnIdle { model = commerce() }
-        compose.setContent { Localized { CommerceRoot(CommerceUiState(page = page, unit = unit), model) {} } }
+        compose.setContent { Localized { CommerceRoot(CommerceUiState(page = page, unit = unit, draft = draft), model, onCheckout = {}) {} } }
         compose.onNodeWithText(label("Products", "Productos")).assertIsDisplayed()
         compose.onNodeWithText(label("0 products", "0 productos")).assertIsDisplayed()
         compose.runOnIdle { page = CommercePage.CREATE_PRODUCT }
         compose.onNodeWithText(label("Product name *", "Nombre del producto *")).assertIsDisplayed()
         compose.onNodeWithText(label("Save product", "Guardar producto")).assertIsDisplayed()
-        compose.runOnIdle {
-            model.bindContext(profile.id, unit)
-            model.openDraft()
-            model.digit(1); model.digit(2); model.digit(3)
-            page = CommercePage.DRAFT
-        }
-        compose.onNodeWithContentDescription(label("Delete last digit", "Eliminar el último dígito")).performClick()
-        compose.runOnIdle { assertEquals(12L, model.state.value.draft.manualCents) }
-        compose.onNodeWithText(label("Clear", "Borrar")).performClick()
-        compose.runOnIdle { assertEquals(0L, model.state.value.draft.manualCents) }
+        compose.runOnIdle { page = CommercePage.DRAFT }
+        compose.onNodeWithText(label("Add products", "Añadir productos")).assertIsDisplayed()
+        compose.onNodeWithText(label("Select at least one product.", "Selecciona al menos un producto.")).assertIsDisplayed()
+        compose.onNodeWithText(label("Continue", "Continuar")).assertIsNotEnabled()
+        val product = SaleProduct(UnitProductDto("assignment", unit.id, ProductDto("coffee", "Café da loja", "CAFE", true), BigDecimal("19.90"), true), BigDecimal.TEN)
+        compose.runOnIdle { draft = SaleDraft(listOf(DraftLine(product, 2))) }
+        compose.onNodeWithText("Café da loja").assertIsDisplayed()
+        compose.onNodeWithText(label("2 items", "2 artículos")).assertIsDisplayed()
+        compose.onNodeWithText(label("Edit products", "Editar productos")).assertIsDisplayed()
+        compose.onNodeWithText(label("Continue", "Continuar")).assertIsEnabled()
+        compose.onNodeWithContentDescription(label("Clear draft", "Borrar borrador")).performClick()
+        compose.onNodeWithText(label("The selected products will be removed.", "Se eliminarán los productos seleccionados.")).assertIsDisplayed()
+        compose.onNodeWithText(label("Keep draft", "Conservar borrador")).performClick()
+        compose.onNodeWithText("Café da loja").assertIsDisplayed()
     }
 
     @Test fun paymentInstructionsStatusAndErrorsAreTranslated() {

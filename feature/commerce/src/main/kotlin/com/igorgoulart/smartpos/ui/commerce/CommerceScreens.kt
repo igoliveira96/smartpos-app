@@ -48,7 +48,7 @@ fun CommerceRoot(state: CommerceUiState, model: CommerceViewModel, onCheckout: (
         CommercePage.HOME -> home()
         CommercePage.PRODUCTS, CommercePage.SELECT_PRODUCTS -> ProductsScreen(state, model)
         CommercePage.CREATE_PRODUCT -> ProductFormScreen(state, model)
-        CommercePage.DRAFT -> DraftScreen(state, model::back, model::openSelection, model::digit, model::eraseDigit, model::clearAmount, model::clearDraft, onCheckout)
+        CommercePage.DRAFT -> DraftScreen(state, model::back, model::openSelection, model::clearDraft, onCheckout)
     }
 }
 
@@ -171,56 +171,87 @@ private fun ProductField(
 
 @Composable
 fun DraftScreen(
-    state: CommerceUiState, onBack: () -> Unit, onProducts: () -> Unit, onDigit: (Int) -> Unit,
-    onErase: () -> Unit, onClearAmount: () -> Unit, onClearDraft: () -> Unit, onContinue: (() -> Unit)? = null
+    state: CommerceUiState, onBack: () -> Unit, onProducts: () -> Unit,
+    onClearDraft: () -> Unit, onContinue: (() -> Unit)? = null
 ) {
     var confirmClear by remember { mutableStateOf(false) }
-    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        val keypadHeight = (maxHeight * 0.36f).coerceIn(210.dp, 280.dp)
-        Column(Modifier.fillMaxSize()) {
-            PageHeader(stringResource(R.string.new_sale), onBack) {
-                IconButton(onClick = { confirmClear = true }, enabled = state.draft.hasContent) { ProductIcon(R.drawable.ic_trash, description = stringResource(R.string.clear_draft)) }
+    val draft = state.draft
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
+        PageHeader(stringResource(R.string.new_sale), onBack) {
+            IconButton(onClick = { confirmClear = true }, enabled = draft.hasContent) {
+                ProductIcon(R.drawable.ic_trash, description = stringResource(R.string.clear_draft))
             }
-            UnitLabel(state)
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(if (state.draft.lines.isEmpty()) stringResource(R.string.sale_amount) else stringResource(R.string.manual_amount), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
-                Text(money(state.draft.manualCents), fontSize = if (state.draft.manualCents > 99_999_999) 30.sp else 40.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.testTag("draft-amount"))
-                TextButton(onClick = onProducts) {
-                    ProductIcon(R.drawable.ic_product, color = WindowsBlue)
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (state.draft.lines.isEmpty()) stringResource(R.string.add_products) else pluralStringResource(R.plurals.items_total, state.draft.itemCount, state.draft.itemCount, money(state.draft.productsCents)))
-                }
-                if (state.error != null) Text(state.error.asString(), color = MaterialTheme.colorScheme.error, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
-            }
-            Column(Modifier.fillMaxWidth().height(keypadHeight), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (row in listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("Limpar", "0", "Apagar"))) {
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { key ->
-                            Surface(
-                                onClick = { when (key) { "Limpar" -> onClearAmount(); "Apagar" -> onErase(); else -> onDigit(key.toInt()) } },
-                                color = Color.White.copy(alpha = 0.75f), border = BorderStroke(1.dp, ProductBorder), shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.weight(1f).fillMaxHeight().testTag("key-$key")
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    if (key == "Apagar") ProductIcon(R.drawable.ic_backspace, description = stringResource(R.string.delete_digit))
-                                    else Text(if (key == "Limpar") stringResource(R.string.clear) else key, fontSize = if (key == "Limpar") 16.sp else 28.sp, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.sale_total), fontSize = 14.sp)
-                Text(money(state.draft.totalCents), fontWeight = FontWeight.Bold, modifier = Modifier.testTag("draft-total"))
-            }
-            ProductButton(stringResource(R.string.continue_action), { onContinue?.invoke() }, enabled = onContinue != null && state.draft.manualCents == 0L && state.draft.lines.isNotEmpty() && state.draft.lines.size <= 100 && state.draft.totalCents <= MAX_CENTS)
-            Text(if (onContinue != null && state.draft.manualCents != 0L) stringResource(R.string.clear_manual_amount) else stringResource(R.string.draft_not_started), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
         }
+        UnitLabel(state)
+        OutlinedButton(
+            onClick = onProducts,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).height(52.dp)
+        ) {
+            ProductIcon(R.drawable.ic_product, color = WindowsBlue)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (draft.hasContent) R.string.edit_products else R.string.add_products))
+        }
+        if (draft.hasContent) {
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 12.dp)
+            ) {
+                items(draft.lines, key = { it.product.id }) { line ->
+                    DraftProductCard(line)
+                }
+            }
+        } else {
+            Column(
+                Modifier.weight(1f).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                ProductIcon(R.drawable.ic_product, color = WindowsBlue)
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    stringResource(R.string.select_at_least_one),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        Feedback(state.error, null)
+        if (draft.lines.size > 100) {
+            Text(stringResource(R.string.sale_product_limit), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        }
+        HorizontalDivider(color = ProductBorder)
+        Text(pluralStringResource(R.plurals.items_count, draft.itemCount, draft.itemCount), fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.sale_total), fontSize = 14.sp)
+            Text(money(draft.totalCents), fontWeight = FontWeight.Bold, modifier = Modifier.testTag("draft-total"))
+        }
+        ProductButton(stringResource(R.string.continue_action), { onContinue?.invoke() }, enabled = onContinue != null && draft.canCheckout)
+        Text(stringResource(R.string.draft_not_started), fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
     }
     if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text(stringResource(R.string.clear_draft_question)) }, text = { Text(stringResource(R.string.clear_draft_explanation)) },
         confirmButton = { TextButton(onClick = { onClearDraft(); confirmClear = false }) { Text(stringResource(R.string.clear_draft)) } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.keep_draft)) } })
+}
+
+@Composable
+private fun DraftProductCard(line: DraftLine) {
+    Surface(
+        color = Color.White.copy(alpha = 0.75f),
+        border = BorderStroke(1.dp, ProductBorder),
+        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ProductIcon(R.drawable.ic_product, color = WindowsBlue)
+            Column(Modifier.weight(1f)) {
+                Text(line.product.name, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text("${line.quantity} × ${money(line.product.priceCents)}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(money(line.totalCents), fontWeight = FontWeight.SemiBold)
+        }
+    }
 }
 
 @Composable
@@ -265,5 +296,5 @@ private fun ProductIcon(resource: Int, modifier: Modifier = Modifier, descriptio
 @Preview(widthDp = 360, heightDp = 640, showBackground = true)
 @Composable
 private fun DraftPreview() {
-    SmartPOSTheme { Surface(color = MaterialTheme.colorScheme.background) { DraftScreen(CommerceUiState(), {}, {}, {}, {}, {}, {}) } }
+    SmartPOSTheme { Surface(color = MaterialTheme.colorScheme.background) { DraftScreen(CommerceUiState(), {}, {}, {}) } }
 }

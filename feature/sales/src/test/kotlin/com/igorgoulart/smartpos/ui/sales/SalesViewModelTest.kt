@@ -33,10 +33,18 @@ class SalesViewModelTest {
     @Before fun setUp() { Dispatchers.setMain(UnconfinedTestDispatcher()) }
     @After fun tearDown() { stores.forEach { it.clear() }; Dispatchers.resetMain() }
 
-    @Test fun `review is local and unsupported manual amount cannot reach creation`() = runTest {
+    @Test fun `review is local and empty or oversized product drafts cannot reach creation`() = runTest {
         val m = model()
-        m.review(draft(1234))
+        m.review(SaleDraft())
         m.discount("0")
+        m.createSale()
+        assertTrue(source.creations.isEmpty())
+        assertFalse(m.state.value.draftSupported)
+        m.review(SaleDraft(List(101) { index -> draft(productId = "product-$index").lines.single() }))
+        m.createSale()
+        assertTrue(source.creations.isEmpty())
+        assertFalse(m.state.value.draftSupported)
+        m.review(draft(price = "9999999999.99", quantity = 2))
         m.createSale()
         assertTrue(source.creations.isEmpty())
         assertFalse(m.state.value.draftSupported)
@@ -237,9 +245,9 @@ class SalesViewModelTest {
         return ViewModelProvider.create(owner, viewModelFactory { initializer { SalesViewModel(source, sessions, saved) } })[SalesViewModel::class.java].also { it.bindContext("owner", store) }
     }
     private fun pending(): SalesViewModel = model().also { it.review(draft()); it.createSale() }
-    private fun draft(manual: Long = 0): SaleDraft {
-        val product = SaleProduct(UnitProductDto("assignment", "unit", ProductDto("product", "Café", "CAFE", true), BigDecimal("19.90"), true), BigDecimal.TEN)
-        return SaleDraft(manual, listOf(DraftLine(product, 1)))
+    private fun draft(productId: String = "product", price: String = "19.90", quantity: Int = 1): SaleDraft {
+        val product = SaleProduct(UnitProductDto("assignment", "unit", ProductDto(productId, "Café", "CAFE", true), BigDecimal(price), true), BigDecimal.TEN)
+        return SaleDraft(listOf(DraftLine(product, quantity)))
     }
 }
 

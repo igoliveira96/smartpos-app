@@ -240,17 +240,6 @@ class CommerceViewModel @Inject constructor(
         }
     }
 
-    fun digit(digit: Int) {
-        if (digit !in 0..9) return
-        val draft = current.value.draft
-        if (draft.manualCents > (MAX_CENTS - digit) / 10) { limitError(); return }
-        val amount = draft.manualCents * 10 + digit
-        if (amount > MAX_CENTS - draft.productsCents) { limitError(); return }
-        current.update { it.copy(draft = it.draft.copy(manualCents = amount), error = null) }
-    }
-
-    fun eraseDigit() { current.update { it.copy(draft = it.draft.copy(manualCents = it.draft.manualCents / 10), error = null) } }
-    fun clearAmount() { current.update { it.copy(draft = it.draft.copy(manualCents = 0), error = null) } }
     fun clearDraft() { current.update { it.copy(draft = SaleDraft(), selection = emptyMap(), error = null) } }
     fun removeLine(id: String) { current.update { it.copy(draft = it.draft.copy(lines = it.draft.lines.filterNot { line -> line.product.id == id }), error = null) } }
 
@@ -264,14 +253,14 @@ class CommerceViewModel @Inject constructor(
         }
         val selection = state.selection.toMutableMap().apply { if (next == 0) remove(id) else put(id, next) }
         val total = boundedTotal(state.products.mapNotNull { product -> selection[product.id]?.let { DraftLine(product, it) } })
-        if (total > MAX_CENTS - state.draft.manualCents) { limitError(); return }
+        if (total > MAX_CENTS) { limitError(); return }
         current.update { it.copy(selection = selection, error = null) }
     }
 
     fun confirmSelection() {
         val state = current.value
         if (state.loading || state.error != null || state.page != CommercePage.SELECT_PRODUCTS) return
-        if (state.selectionTotal > MAX_CENTS - state.draft.manualCents) { limitError(); return }
+        if (state.selectionTotal > MAX_CENTS) { limitError(); return }
         current.update { it.copy(draft = it.draft.copy(lines = it.selectedLines), page = CommercePage.DRAFT, error = null) }
     }
 

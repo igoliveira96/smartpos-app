@@ -58,16 +58,12 @@
     <string name="new_sale">Nueva venta</string>
     <string name="clear_draft">Borrar borrador</string>
     <string name="sale_amount">Importe de la venta</string>
-    <string name="manual_amount">Importe manual</string>
     <string name="add_products">Añadir productos</string>
-    <string name="clear">Borrar</string>
-    <string name="delete_digit">Eliminar el último dígito</string>
     <string name="sale_total">Total de la venta</string>
     <string name="continue_action">Continuar</string>
-    <string name="clear_manual_amount">Borra el importe manual para continuar.</string>
     <string name="draft_not_started">Borrador · venta no iniciada</string>
     <string name="clear_draft_question">¿Borrar el borrador?</string>
-    <string name="clear_draft_explanation">Se eliminarán el importe introducido y los productos seleccionados.</string>
+    <string name="clear_draft_explanation">Se eliminarán los productos seleccionados.</string>
     <string name="keep_draft">Conservar borrador</string>
     <string name="back">Volver</string>
     <string name="saving">Guardando…</string>
@@ -205,7 +201,6 @@
     <string name="status_canceled">Cancelada</string>
     <string name="status_refunded">Reembolsada</string>
     <string name="check_previous_attempt">Revisa el resultado del intento anterior antes de iniciar otra venta.</string>
-    <string name="catalog_only">El backend solo acepta productos del catálogo. Elimina el importe manual para continuar.</string>
     <string name="select_at_least_one">Selecciona al menos un producto.</string>
     <string name="sale_product_limit">La venta puede contener hasta 100 productos diferentes.</string>
     <string name="discount_invalid">Revisa los productos e introduce un descuento entre cero y el subtotal.</string>
@@ -234,10 +229,5 @@
         <item quantity="one">%1$d producto</item>
         <item quantity="many">%1$d productos</item>
         <item quantity="other">%1$d productos</item>
-    </plurals>
-    <plurals name="items_total">
-        <item quantity="one">%1$d artículo · %2$s</item>
-        <item quantity="many">%1$d artículos · %2$s</item>
-        <item quantity="other">%1$d artículos · %2$s</item>
     </plurals>
 </resources>
