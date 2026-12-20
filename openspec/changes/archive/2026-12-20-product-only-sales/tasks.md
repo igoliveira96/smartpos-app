@@ -13,3 +13,8 @@
 ## Validation
 
 Strict OpenSpec validation and the module boundary check passed. Debug APK assembly, app lint, 31 unit tests in core/ui, commerce and sales, and 15 instrumented tests in ProductsSaleJourneyTest, SalesFlowJourneyTest and LocalizationTest passed on the Pixel 10 emulator (Android 16).
+
+## Home integration
+
+- [x] Integrate the redesigned Home catalog, preserve its search and stock reconciliation, and apply the product-only checkout rule to both sale entry paths.
+- [x] Repeat validation against the updated main. Strict OpenSpec validation, module boundaries, 39 unit tests, debug assembly, lint and all 27 app instrumentation tests passed.

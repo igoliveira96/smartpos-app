@@ -59,6 +59,7 @@
     <string name="clear_draft">Clear draft</string>
     <string name="sale_amount">Sale amount</string>
     <string name="add_products">Add products</string>
+    <string name="clear">Clear</string>
     <string name="sale_total">Sale total</string>
     <string name="continue_action">Continue</string>
     <string name="draft_not_started">Draft · sale not started</string>
@@ -87,6 +88,11 @@
     <string name="retry">Try again</string>
     <string name="hello">Hello</string>
     <string name="hello_name">Hello, %1$s</string>
+    <string name="open_menu">Open menu</string>
+    <string name="zero_items_count">0 items</string>
+    <string name="home_product_search">Search products</string>
+    <string name="manage_products">Manage products</string>
+    <string name="change_location_action">Change</string>
     <string name="home_prompt">What would you like to do today?</string>
     <string name="coming_soon">Coming soon</string>
     <string name="shortcuts">Shortcuts</string>

@@ -106,19 +106,21 @@ class SalesFlowJourneyTest {
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("ana@example.com")
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
         compose.onNodeWithText("Entrar").performScrollTo().performClick()
-        waitFor("Olá, Ana")
+        waitFor("Café especial")
     }
 
     @After fun tearDown() { scenario?.close(); server.shutdown() }
 
     @Test fun checkoutCashWithDiscountReceiptHistoryRefundAndCancellation() {
-        compose.onNodeWithText("Nova venda").performScrollTo().performClick()
-        screenshot("sale-draft-before-selection.png")
-        compose.onNodeWithText("Adicionar produtos").performClick()
+        screenshot("home-before-selection.png")
         waitFor("Café especial")
         compose.onNodeWithContentDescription("Adicionar Café especial").performClick()
         compose.onNodeWithContentDescription("Adicionar Café especial").performClick()
-        compose.onNodeWithText("Confirmar seleção").performClick()
+        compose.onNodeWithText("Continuar").assertIsEnabled().performClick()
+        waitFor("Revisar venda")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor("Café especial")
+        compose.onNodeWithTag("home-sale-total").assertTextContains("39,80", substring = true)
         compose.onNodeWithText("Continuar").assertIsEnabled().performClick()
         waitFor("Revisar venda")
         compose.onNodeWithTag("sale-discount").performScrollTo().performTextReplacement("1,80")
@@ -140,9 +142,8 @@ class SalesFlowJourneyTest {
         scenario?.recreate()
         compose.onNodeWithText("Imprimir comprovante").assertIsDisplayed()
         compose.onNodeWithText("Nova venda").performClick()
-        compose.onNodeWithTag("draft-total").assertTextContains("0,00", substring = true)
-        compose.onNodeWithContentDescription("Voltar").performClick()
-        compose.onNodeWithText("Vendas").performScrollTo().performClick()
+        compose.onNodeWithTag("home-sale-total").assertTextContains("0,00", substring = true)
+        openHistory()
         waitFor("Venda #new-sale")
         screenshot("sale-history.png")
         compose.onNodeWithText("Venda #new-sale").performClick()
@@ -176,7 +177,7 @@ class SalesFlowJourneyTest {
     }
 
     @Test fun resumesPendingSaleCardInstructionsAndReconcilesLostPixCompletion() {
-        compose.onNodeWithText("Vendas").performScrollTo().performClick()
+        openHistory()
         waitFor("Venda #pending-")
         compose.onNodeWithText("Venda #pending-").performClick()
         waitFor("Resumo da venda")
@@ -202,6 +203,11 @@ class SalesFlowJourneyTest {
         assertEquals(1, requests.count { it.method == "POST" && it.path?.endsWith("/complete") == true })
         assertTrue(requests.any { it.method == "GET" && it.path?.endsWith("/sales/pending-sale") == true })
         assertTrue(requests.none { it.method == "POST" && it.path == "/api/v1/units/unit/sales" })
+    }
+
+    private fun openHistory() {
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        compose.onNodeWithText("Histórico de vendas").performClick()
     }
 
     private fun waitFor(text: String) {

@@ -11,7 +11,7 @@ The new-sale draft combines manual cents with selected products, while checkout 
 ## Decisions
 
 - Represent a draft as a list of product lines. Derive its total from catalog prices and quantities in integer cents.
-- Replace the calculator with a scrollable list of selected products. The empty draft guides the operator to product selection; a populated draft offers editing and displays quantities, prices and totals.
+- Integrate with the redesigned Home catalog, which supports selecting and editing products directly in the grid. Remove calculator controls from the commerce draft screen and keep its scrollable product summary. Checkout in both screens uses the same product-only draft validation.
 - Reuse the existing picker, stock and monetary limits and clear-draft confirmation. Preserve the draft during Activity recreation and discard it on unit/account change.
 - Keep sale review validation and the idempotent creation and payment flow. Subsequent payment uses the server total.
 - Remove obsolete calculator resources from all four resource catalogs and localize the draft controls and counts.

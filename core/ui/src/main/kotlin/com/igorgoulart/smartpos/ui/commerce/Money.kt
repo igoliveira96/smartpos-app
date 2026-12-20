@@ -24,7 +24,7 @@ data class SaleDraft(val lines: List<DraftLine> = emptyList()) {
     val totalCents: Long get() = boundedTotal(lines)
     val itemCount: Int get() = lines.sumOf { it.quantity }
     val hasContent: Boolean get() = lines.isNotEmpty()
-    val canCheckout: Boolean get() = lines.size in 1..100 && totalCents <= MAX_CENTS
+    val canCheckout: Boolean get() = lines.size in 1..100 && lines.all { it.quantity > 0 } && totalCents <= MAX_CENTS
 }
 
 fun boundedTotal(lines: List<DraftLine>): Long = lines.fold(0L) { total, line ->
