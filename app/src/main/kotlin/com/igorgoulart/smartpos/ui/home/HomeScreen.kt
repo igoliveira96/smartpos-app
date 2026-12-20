@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import com.igorgoulart.smartpos.BuildConfig
 import com.igorgoulart.smartpos.R
 import com.igorgoulart.smartpos.ui.AuthUiState
+import com.igorgoulart.smartpos.ui.SmartPosLogo
 import com.igorgoulart.smartpos.ui.theme.WindowsBlue
 
 private val Border = Color(0xFFCDD2DE)
@@ -87,7 +88,7 @@ fun HomeScreen(
         val compact = maxHeight < 700.dp
         Column(Modifier.widthIn(max = 520.dp).fillMaxSize().align(Alignment.TopCenter).padding(horizontal = 24.dp)) {
             Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                HomeIcon(R.drawable.ic_terminal, color = WindowsBlue, modifier = Modifier.size(32.dp))
+                SmartPosLogo(32.dp)
                 Spacer(Modifier.width(10.dp))
                 Text("SmartPOS", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = { accountVisible = true }, enabled = state.profile != null && !authState.busy) {

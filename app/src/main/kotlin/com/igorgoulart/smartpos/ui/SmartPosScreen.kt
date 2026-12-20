@@ -109,7 +109,7 @@ fun SmartPosScreen(
 
 @Composable
 private fun BrandHeader(subtitle: String, compact: Boolean) {
-    Icon(painterResource(R.drawable.ic_terminal), contentDescription = null, tint = WindowsBlue, modifier = Modifier.size(if (compact) 52.dp else 76.dp))
+    SmartPosLogo(if (compact) 52.dp else 76.dp)
     Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
     Text("SmartPOS", fontSize = if (compact) 32.sp else 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp)
     Spacer(Modifier.height(4.dp))

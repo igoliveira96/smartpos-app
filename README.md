@@ -128,9 +128,9 @@ Capturas com dados de teste: [revisão](docs/sale-review.png), [formas de pagame
 
 Os testes de autenticação, Home, produtos e vendas usam um servidor HTTP de teste e não dependem de contas reais. Os testes instrumentados precisam de um emulador ou dispositivo conectado.
 
-O APK fica em `app/build/outputs/apk/debug/app-debug.apk`. A referência visual aprovada está em [docs/login-reference.png](docs/login-reference.png).
+O APK fica em `app/build/outputs/apk/debug/app-debug.apk`. A referência visual original está em [docs/login-reference.png](docs/login-reference.png).
 
-A captura da tela implementada está em [docs/login-implemented.png](docs/login-implemented.png).
+A captura atual da tela de login, com o ícone SmartPOS também utilizado na Home, está em [docs/login-implemented.png](docs/login-implemented.png).
 
 Os testes instrumentados usam arquivos e chaves de sessão próprios. O Gradle pode reinstalar ou remover os APKs ao executar `connectedDebugAndroidTest`; para manter o pacote e seus dados instalados, é possível instalar os APKs com atualização e executar o runner diretamente:
 
