@@ -149,6 +149,7 @@ class SalesFlowJourneyTest {
         waitFor("Resumo da venda")
         compose.onNodeWithText("Registrar estorno").performScrollTo().performClick()
         compose.onNodeWithTag("reversal-reason").performTextInput("Devolução integral")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Confirmar").performClick()
         waitFor("Estornada")
         compose.onNodeWithText("Histórico de vendas").performClick()
@@ -157,6 +158,7 @@ class SalesFlowJourneyTest {
         waitFor("Resumo da venda")
         compose.onNodeWithText("Cancelar venda").performScrollTo().performClick()
         compose.onNodeWithTag("reversal-reason").performTextInput("Cliente desistiu")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Confirmar").performClick()
         waitFor("Cancelada")
         val posts = requests.filter { it.method == "POST" && it.path != "/api/v1/auth/login" }

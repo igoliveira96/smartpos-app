@@ -1,5 +1,6 @@
 package com.igorgoulart.smartpos
 
+import com.igorgoulart.smartpos.core.ui.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember

@@ -1,5 +1,6 @@
 package com.igorgoulart.smartpos
 
+import com.igorgoulart.smartpos.core.ui.R
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
