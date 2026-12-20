@@ -1,0 +1,9 @@
+schema: spec-driven
+
+context: |
+  SmartPOS is a Kotlin Android POS app using Jetpack Compose, Hilt and Retrofit.
+  Minimum SDK 26, target SDK 36, JDK 17. Backend amounts are BRL.
+  Portuguese (Brazil) is the default language; English and Spanish are supported.
+  Use Android string/plural resources for user-facing text and defer message
+  resolution until rendering so retained ViewModels survive locale changes.
+  Validate changes with Gradle unit tests, lint and appropriate instrumentation.
