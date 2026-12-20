@@ -43,7 +43,7 @@ data class HomeCatalogUiState(
     val catalogLoadFailed: Boolean = false
 ) {
     val canContinue: Boolean get() = available && !loading && !catalogLoadFailed &&
-        draft.lines.size in 1..100 && draft.totalCents <= MAX_CENTS
+        draft.canCheckout
 }
 
 @Composable

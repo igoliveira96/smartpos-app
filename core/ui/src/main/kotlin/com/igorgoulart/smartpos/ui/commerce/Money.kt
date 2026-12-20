@@ -20,11 +20,11 @@ data class DraftLine(val product: com.igorgoulart.smartpos.data.products.SalePro
     val totalCents: Long get() = Math.multiplyExact(product.priceCents, quantity.toLong())
 }
 
-data class SaleDraft(val manualCents: Long = 0, val lines: List<DraftLine> = emptyList()) {
-    val productsCents: Long get() = boundedTotal(lines)
-    val totalCents: Long get() = if (productsCents > MAX_CENTS - manualCents) MAX_CENTS + 1 else manualCents + productsCents
+data class SaleDraft(val lines: List<DraftLine> = emptyList()) {
+    val totalCents: Long get() = boundedTotal(lines)
     val itemCount: Int get() = lines.sumOf { it.quantity }
-    val hasContent: Boolean get() = manualCents != 0L || lines.isNotEmpty()
+    val hasContent: Boolean get() = lines.isNotEmpty()
+    val canCheckout: Boolean get() = lines.size in 1..100 && lines.all { it.quantity > 0 } && totalCents <= MAX_CENTS
 }
 
 fun boundedTotal(lines: List<DraftLine>): Long = lines.fold(0L) { total, line ->

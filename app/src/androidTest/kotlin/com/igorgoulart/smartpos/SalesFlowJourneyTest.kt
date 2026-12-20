@@ -166,6 +166,7 @@ class SalesFlowJourneyTest {
         assertEquals(4, posts.size)
         val creation = codec.decodeFromString<CreateSaleRequest>(posts.first().body.clone().readUtf8())
         assertEquals(BigDecimal("1.80"), creation.discount)
+        assertEquals("coffee", creation.items.single().productId)
         assertEquals(BigDecimal("2"), creation.items.single().quantity)
         assertTrue(creation.idempotencyKey.isNotBlank())
         val completion = codec.decodeFromString<CompleteSaleRequest>(posts.first { it.path?.endsWith("/complete") == true }.body.clone().readUtf8())

@@ -57,7 +57,7 @@ Português é o padrão quando não há um idioma compatível. As variantes regi
 
 Datas e separadores numéricos acompanham o idioma de exibição. A moeda continua sendo o real brasileiro (BRL), sem conversão; nomes de produtos, unidades, formas de pagamento e dados digitados pelo operador são preservados como recebidos. A entrada de decimais aceita vírgula ou ponto e mantém o formato da API. Mensagens retidas em ViewModels são resolvidas ao renderizar, permitindo atualizar o idioma após recriar a Activity.
 
-Os textos ficam em `core/ui/src/main/res/values*/strings.xml`, com plurais e argumentos posicionais. `LocalizationCatalogTest` verifica a cobertura e os argumentos dos catálogos; `LocaleFormattingTest` verifica os formatos e valores monetários. `LocalizationTest` exercita inglês e espanhol em contextos Android isolados, incluindo troca de idioma, acessibilidade, teclado numérico e comprovantes, com telas limitadas a 360 × 640. Os testes anteriores usam português apenas no processo de instrumentação, sem mudar o idioma do aparelho.
+Os textos ficam em `core/ui/src/main/res/values*/strings.xml`, com plurais e argumentos posicionais. `LocalizationCatalogTest` verifica a cobertura e os argumentos dos catálogos; `LocaleFormattingTest` verifica os formatos e valores monetários. `LocalizationTest` exercita inglês e espanhol em contextos Android isolados, incluindo troca de idioma, acessibilidade, rascunho de venda e comprovantes, com telas limitadas a 360 × 640. Os testes anteriores usam português apenas no processo de instrumentação, sem mudar o idioma do aparelho.
 
 Os testes de localização cobrem inglês e espanhol e incluem os fluxos de autenticação, conta, produtos e vendas.
 

@@ -34,36 +34,44 @@ class CommerceViewModelTest {
     @Before fun setUp() { Dispatchers.setMain(UnconfinedTestDispatcher()) }
     @After fun tearDown() { owner.clear(); Dispatchers.resetMain() }
 
-    @Test fun `keypad edits cents exactly and cannot exceed monetary limit`() = runTest {
+    @Test fun `empty draft cannot checkout and product totals use exact cents`() = runTest {
         val model = model()
         model.openDraft()
-        "1234".forEach { model.digit(it.digitToInt()) }
-        assertEquals(1234L, model.state.value.draft.manualCents)
-        model.eraseDigit()
-        assertEquals(123L, model.state.value.draft.manualCents)
-        model.clearAmount()
-        repeat(13) { model.digit(9) }
-        assertEquals(MAX_CENTS, model.state.value.draft.manualCents)
-        assertTrue(model.state.value.error != null)
-        assertEquals(0, source.createCalls)
-    }
-
-    @Test fun `selected products and manual amount compose total without floating point`() = runTest {
-        val model = model()
-        model.openDraft()
-        "1234".forEach { model.digit(it.digitToInt()) }
+        assertFalse(model.state.value.draft.canCheckout)
+        assertEquals(0L, model.state.value.draft.totalCents)
         model.openSelection()
         model.state.first { !it.loading }
         model.changeQuantity("product-1", 1)
         model.changeQuantity("product-1", 1)
         model.confirmSelection()
-        assertEquals(5214L, model.state.value.draft.totalCents)
-        model.clearAmount()
         assertEquals(3980L, model.state.value.draft.totalCents)
         assertEquals(2, model.state.value.draft.itemCount)
+        assertTrue(model.state.value.draft.canCheckout)
+        model.openSelection()
+        model.state.first { !it.loading }
+        model.changeQuantity("product-1", -1)
+        model.confirmSelection()
+        assertEquals(1990L, model.state.value.draft.totalCents)
+        model.openSelection()
+        model.state.first { !it.loading }
+        model.changeQuantity("product-1", -1)
+        model.confirmSelection()
+        assertFalse(model.state.value.draft.canCheckout)
+        assertEquals(0L, model.state.value.draft.totalCents)
+        assertEquals(0, source.createCalls)
+        assertEquals(0, source.stockWrites)
+    }
+
+    @Test fun `clearing draft removes its products and selection`() = runTest {
+        val model = model()
+        model.openSelection()
+        model.state.first { !it.loading }
+        model.changeQuantity("product-1", 1)
+        model.confirmSelection()
         model.clearDraft()
         assertFalse(model.state.value.draft.hasContent)
-        assertEquals(0, source.stockWrites)
+        assertFalse(model.state.value.draft.canCheckout)
+        assertTrue(model.state.value.selection.isEmpty())
     }
 
     @Test fun `selection only changes draft after confirmation and obeys stock`() = runTest {
@@ -106,7 +114,7 @@ class CommerceViewModelTest {
         val draft = requireNotNull(model.homeDraftForCheckout())
         assertEquals(2, draft.itemCount)
         assertEquals(3980L, draft.totalCents)
-        assertEquals(0L, draft.manualCents)
+        assertTrue(draft.canCheckout)
         model.bindContext("user", unit.copy(id = "unit-2"))
         assertNull(model.homeDraftForCheckout())
         assertEquals(0, source.stockWrites)
@@ -132,15 +140,22 @@ class CommerceViewModelTest {
 
     @Test fun `unit change and logout remove draft and pending form`() = runTest {
         val model = model()
-        model.digit(7)
+        model.openSelection()
+        model.state.first { !it.loading }
+        model.changeQuantity("product-1", 1)
+        model.confirmSelection()
         model.openCreate()
         model.fieldChanged(ProductField.NAME, "Café")
         model.bindContext("user", unit.copy(name = "Nome novo"))
-        assertEquals(7L, model.state.value.draft.manualCents)
+        assertEquals(1990L, model.state.value.draft.totalCents)
         model.bindContext("user", unit.copy(id = "unit-2"))
-        assertEquals(0L, model.state.value.draft.manualCents)
+        assertEquals(0L, model.state.value.draft.totalCents)
         assertEquals("", model.state.value.form.name)
-        model.digit(9)
+        model.openSelection()
+        model.state.first { !it.loading }
+        model.changeQuantity("product-1", 1)
+        model.confirmSelection()
+        assertTrue(model.state.value.draft.hasContent)
         sessions.value = null
         assertNull(model.state.value.unit)
         assertEquals(0L, model.state.value.draft.totalCents)

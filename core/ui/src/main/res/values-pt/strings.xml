@@ -58,16 +58,13 @@
     <string name="new_sale">Nova venda</string>
     <string name="clear_draft">Limpar rascunho</string>
     <string name="sale_amount">Valor da venda</string>
-    <string name="manual_amount">Valor avulso</string>
     <string name="add_products">Adicionar produtos</string>
     <string name="clear">Limpar</string>
-    <string name="delete_digit">Apagar último dígito</string>
     <string name="sale_total">Total da venda</string>
     <string name="continue_action">Continuar</string>
-    <string name="clear_manual_amount">Zere o valor avulso para continuar.</string>
     <string name="draft_not_started">Rascunho · venda não iniciada</string>
     <string name="clear_draft_question">Limpar rascunho?</string>
-    <string name="clear_draft_explanation">O valor digitado e os produtos selecionados serão removidos.</string>
+    <string name="clear_draft_explanation">Os produtos selecionados serão removidos.</string>
     <string name="keep_draft">Manter rascunho</string>
     <string name="back">Voltar</string>
     <string name="saving">Salvando…</string>
@@ -210,7 +207,6 @@
     <string name="status_canceled">Cancelada</string>
     <string name="status_refunded">Estornada</string>
     <string name="check_previous_attempt">Confira o resultado da tentativa anterior antes de iniciar outra venda.</string>
-    <string name="catalog_only">O backend aceita apenas produtos do catálogo. Remova o valor avulso para continuar.</string>
     <string name="select_at_least_one">Selecione pelo menos um produto.</string>
     <string name="sale_product_limit">A venda pode conter até 100 produtos diferentes.</string>
     <string name="discount_invalid">Confira os produtos e informe um desconto entre zero e o subtotal.</string>
@@ -239,10 +235,5 @@
         <item quantity="one">%1$d produto</item>
         <item quantity="many">%1$d produtos</item>
         <item quantity="other">%1$d produtos</item>
-    </plurals>
-    <plurals name="items_total">
-        <item quantity="one">%1$d item · %2$s</item>
-        <item quantity="many">%1$d itens · %2$s</item>
-        <item quantity="other">%1$d itens · %2$s</item>
     </plurals>
 </resources>
