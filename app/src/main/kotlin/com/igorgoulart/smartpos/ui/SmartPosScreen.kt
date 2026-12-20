@@ -60,6 +60,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.igorgoulart.smartpos.data.StoreUnit
 import com.igorgoulart.smartpos.data.UserProfile
+import com.igorgoulart.smartpos.data.products.ProductDto
+import com.igorgoulart.smartpos.data.products.SaleProduct
+import com.igorgoulart.smartpos.data.products.UnitProductDto
+import com.igorgoulart.smartpos.ui.home.HomeCatalogUiState
+import java.math.BigDecimal
 import com.igorgoulart.smartpos.BuildConfig
 import com.igorgoulart.smartpos.core.ui.R
 import com.igorgoulart.smartpos.ui.theme.SmartPOSTheme
@@ -147,5 +152,19 @@ private fun HomePreview() {
         units = listOf(unit),
         selectedUnitId = unit.id
     )
-    SmartPOSTheme { SmartPosScreen(AuthUiState(initializing = false), home.profile?.email, {}, {}, {}, {}, home) }
+    val products = listOf(
+        "Café especial" to "19.90", "Chocolate" to "12.50",
+        "Água mineral" to "3.50", "Suco de laranja" to "8.00",
+        "Biscoito" to "5.90", "Pão de queijo" to "6.00",
+        "Refrigerante" to "7.00", "Sanduíche" to "14.90"
+    ).mapIndexed { index, (name, price) ->
+        val product = ProductDto("preview-$index", name, "SKU-$index", true)
+        SaleProduct(UnitProductDto("assignment-$index", unit.id, product, BigDecimal(price), true), BigDecimal.TEN)
+    }
+    val auth = AuthUiState(initializing = false)
+    SmartPOSTheme {
+        SmartPosScreen(auth, home.profile?.email, {}, {}, {}, {}, home, authenticatedContent = {
+            HomeScreen(home, auth, {}, {}, {}, catalog = HomeCatalogUiState(products = products, available = true))
+        })
+    }
 }

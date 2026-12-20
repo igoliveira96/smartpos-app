@@ -54,6 +54,16 @@ class ProductsSaleJourneyTest {
     private val storeUnits = listOf(StoreUnit("unit-1", "Loja Centro", "CTR", true), StoreUnit("unit-2", "Loja Norte", "NRT", true))
     private val coffee = ProductDto("coffee", "Café especial", "CAFE", true)
     private val chocolate = ProductDto("chocolate", "Chocolate", "CHOC", true)
+    private val otherProducts = listOf(
+        "Água mineral" to "3.50",
+        "Suco de laranja" to "8.00",
+        "Biscoito" to "5.90",
+        "Pão de queijo" to "6.00",
+        "Refrigerante" to "7.00",
+        "Sanduíche" to "14.90"
+    ).mapIndexed { index, (name, price) ->
+        assignment(ProductDto("product-$index", name, "SKU-$index", true), price)
+    }
     @Volatile private var assigned = false
     @Volatile private var initialStock = BigDecimal.ZERO
 
@@ -72,12 +82,19 @@ class ProductsSaleJourneyTest {
                             assigned = true
                             json(assignment(chocolate, "12.50")).setResponseCode(201)
                         }
-                        path == "/api/v1/units/unit-1/products" -> json(ProductPage(buildList {
-                            add(assignment(coffee, "19.90"))
-                            if (assigned) add(assignment(chocolate, "12.50"))
-                        }, 0, 1, if (assigned) 2 else 1))
+                        path == "/api/v1/units/unit-1/products" -> {
+                            val products = buildList {
+                                add(assignment(coffee, "19.90"))
+                                if (assigned) add(assignment(chocolate, "12.50"))
+                                addAll(otherProducts)
+                            }
+                            json(ProductPage(products, 0, 1, products.size.toLong()))
+                        }
+                        path == "/api/v1/units/unit-2/products" -> json(ProductPage<UnitProductDto>(emptyList(), 0, 0, 0))
                         path == "/api/v1/units/unit-1/products/coffee/stock" -> json(StockDto("a-coffee", BigDecimal("2.000")))
                         path == "/api/v1/units/unit-1/products/chocolate/stock" -> json(StockDto("a-chocolate", initialStock))
+                        path?.startsWith("/api/v1/units/unit-1/products/product-") == true && path.endsWith("/stock") ->
+                            json(StockDto("a-${path.substringBeforeLast('/').substringAfterLast('/')}", BigDecimal("10")))
                         path == "/api/v1/units/unit-1/products/chocolate/stock/movements" && request.method == "POST" -> {
                             initialStock = BigDecimal("3.000")
                             MockResponse().setResponseCode(201).setBody("{}")
@@ -100,8 +117,17 @@ class ProductsSaleJourneyTest {
         compose.onAllNodes(hasSetTextAction())[0].performTextInput(profile.email)
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
         compose.onNodeWithText("Entrar").performScrollTo().performClick()
+        waitFor(coffee.name)
+        compose.onNodeWithText("Olá, Ana").assertDoesNotExist()
+        compose.onNodeWithText("Loja Centro").assertDoesNotExist()
+        compose.onNodeWithText("Continuar").assertIsNotEnabled()
+        compose.onNodeWithText("0 itens").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        screenshot("home-drawer-test.png")
+        compose.onNodeWithText("Configurações").performClick()
+        screenshot("home-settings-test.png")
         waitFor("Olá, Ana")
-        compose.onNodeWithText("Produtos").performScrollTo().performClick()
+        compose.onNodeWithText("Gerenciar produtos").performScrollTo().performClick()
         waitFor(coffee.name)
         compose.onNodeWithText("Adicionar produto").performClick()
         field("product-name").performScrollTo().performTextReplacement(chocolate.name)
@@ -115,26 +141,38 @@ class ProductsSaleJourneyTest {
         waitFor(chocolate.name)
         screenshot("products-test.png")
         compose.onNodeWithContentDescription("Voltar").performClick()
-        compose.onNodeWithText("Nova venda").performScrollTo().performClick()
-        listOf(1, 2, 3, 4).forEach { compose.onNodeWithTag("key-$it").performClick() }
-        compose.onNodeWithTag("draft-amount").assertTextContains("12,34", substring = true)
-        compose.onNodeWithText("Adicionar produtos").performClick()
-        waitFor(coffee.name)
+        waitFor("Olá, Ana")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor(chocolate.name)
+        screenshot("home-empty-test.png")
         compose.onNodeWithContentDescription("Adicionar ${coffee.name}").performClick()
         compose.onNodeWithContentDescription("Adicionar ${chocolate.name}").performClick()
         compose.onNodeWithContentDescription("Adicionar ${chocolate.name}").performClick()
-        compose.onNodeWithText("Confirmar seleção").performClick()
-        compose.onNodeWithTag("draft-total").assertTextContains("57,24", substring = true)
-        compose.onNodeWithText("Continuar").assertIsNotEnabled()
-        screenshot("sale-draft-test.png")
+        compose.onNodeWithTag("home-sale-total").assertTextContains("44,90", substring = true)
+        compose.onNodeWithText("3 itens").assertIsDisplayed()
+        compose.onNodeWithText("Continuar").assertIsEnabled()
+        val search = compose.onNode(hasSetTextAction() and (hasTestTag("home-product-search") or hasAnyAncestor(hasTestTag("home-product-search"))))
+        search.performTextReplacement("CHOC")
+        Espresso.closeSoftKeyboard()
+        compose.onNodeWithText(coffee.name).assertDoesNotExist()
+        compose.onNodeWithText(chocolate.name).assertIsDisplayed()
+        compose.onNodeWithTag("home-sale-total").assertTextContains("44,90", substring = true)
+        compose.onNodeWithContentDescription("Limpar").performClick()
         scenario?.recreate()
-        compose.onNodeWithTag("draft-total").assertTextContains("57,24", substring = true)
-        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor(coffee.name)
+        compose.onNodeWithTag("home-sale-total").assertTextContains("44,90", substring = true)
+        screenshot("home-selection-test.png")
+        compose.onNodeWithContentDescription("Diminuir ${coffee.name}").performClick()
+        compose.onNodeWithTag("home-sale-total").assertTextContains("25,00", substring = true)
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        compose.onNodeWithText("Configurações").performClick()
         compose.onNodeWithContentDescription("Trocar unidade").performClick()
         compose.onNodeWithText("Loja Norte").performClick()
         compose.onNodeWithText("Confirmar unidade").performClick()
-        compose.onNodeWithText("Nova venda").performScrollTo().performClick()
-        compose.onNodeWithTag("draft-total").assertTextContains("0,00", substring = true)
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        compose.onNodeWithTag("home-sale-total").assertTextContains("0,00", substring = true)
+        compose.onNodeWithText("Continuar").assertIsNotEnabled()
+        compose.onNodeWithText(coffee.name).assertDoesNotExist()
         val writes = requests.filter { it.method == "POST" && it.path != "/api/v1/auth/login" }
         assertEquals(3, writes.size)
         assertEquals(setOf("/api/v1/products", "/api/v1/units/unit-1/products", "/api/v1/units/unit-1/products/chocolate/stock/movements"), writes.map { it.path }.toSet())

@@ -82,17 +82,17 @@ openspec validate --all --strict --no-interactive
 
 ## Home e unidades
 
-A Home consulta `GET /api/v1/me` para exibir o nome do operador e `GET /api/v1/me/units` para carregar as unidades vinculadas. As duas chamadas usam o cliente autenticado, incluindo renovação automática do token.
+Após autenticar, a Home carrega o catálogo da unidade selecionada em uma grade de produtos com nome, preço unitário, busca e controles de quantidade. O rodapé mostra os itens selecionados, o total e o botão Continuar para revisar a venda.
 
-- O seletor mostra nome e código da unidade atual. Com mais de uma unidade ativa, é possível pesquisar por nome ou código e confirmar a troca.
-- A unidade selecionada é salva localmente por ID do usuário e validada novamente contra as unidades retornadas pela API. Unidades inativas não são exibidas; uma seleção removida é substituída por uma unidade disponível.
-- Com uma única unidade, o cabeçalho não oferece troca. Sem unidades ativas, a Home orienta o operador a solicitar acesso ao administrador.
-- O atalho Unidades abre a lista de unidades vinculadas. O perfil e Configurações exibem os dados da conta e permitem atualizá-los.
-- A escolha da unidade não altera os vínculos de acesso do usuário no servidor. Os endpoints administrativos de criação e associação de unidades não são acionados pela Home.
-- Nova venda abre o rascunho e Produtos abre o catálogo da unidade selecionada. O atalho Vendas abre o histórico da unidade.
-- Carregamento, falha de conexão e nova tentativa são tratados na tela. O logout remove imediatamente os dados da Home.
+- O menu lateral oferece Nova venda, Histórico de vendas e Configurações.
+- Configurações exibe a saudação e a conta carregadas por `GET /api/v1/me`, a unidade atual carregada por `GET /api/v1/me/units`, e os atalhos Gerenciar produtos, Histórico de vendas, Minha conta, Atualizar dados e Sair da conta.
+- Com mais de uma unidade ativa, é possível pesquisar por nome ou código e confirmar a troca. A unidade selecionada é salva localmente por ID do usuário e validada novamente contra as unidades retornadas pela API. Com uma única unidade, o seletor não oferece troca.
+- A escolha da unidade não altera os vínculos de acesso do usuário no servidor. A troca de unidade limpa a seleção de produtos e carrega o catálogo correspondente.
+- Carregamento, falha de conexão e nova tentativa são tratados na tela. Sem uma unidade ativa, o operador pode consultar a situação em Configurações. O logout remove imediatamente os dados da Home.
 
-A prévia da Home usa exclusivamente dados fictícios.
+Mockups aprovados: [Home](docs/home-redesign/home.png), [seleção](docs/home-redesign/home-sale.png), [menu lateral](docs/home-redesign/drawer.png) e [Configurações](docs/home-redesign/settings.png).
+
+Capturas no emulador com dados de teste: [Home](docs/home-redesign/rendered/home-empty.png), [seleção](docs/home-redesign/rendered/home-selection.png), [menu lateral](docs/home-redesign/rendered/home-drawer.png) e [Configurações](docs/home-redesign/rendered/home-settings.png).
 
 ## Produtos e rascunho de venda
 
@@ -102,11 +102,11 @@ O cadastro envia `POST /api/v1/products`, associa o produto à unidade com preç
 
 Se uma etapa falhar após criar o produto, o formulário preserva o progresso enquanto o app estiver aberto. Uma resposta perdida na associação é conferida por GET antes de repetir a associação. Uma entrada inicial de estoque com resultado incerto só é conferida no histórico de movimentos por referência; ela não é repetida automaticamente, evitando duplicar o saldo. Ao trocar de unidade, sair da conta ou encerrar o processo, esse progresso em memória é descartado; consulte o cadastro e o estoque antes de repetir um cadastro incompleto.
 
-A área Nova venda oferece teclado numérico em centavos, apagar dígito, limpar valor e selecionar quantidades inteiras de produtos disponíveis. O total soma o valor avulso digitado e os produtos confirmados, usando centavos inteiros e `BigDecimal` na API. Limpar o teclado preserva os produtos; a lixeira confirma a remoção do rascunho inteiro.
+Na Home, o operador adiciona produtos à venda diretamente pela grade. Os controles de quantidade respeitam o estoque conhecido e o valor máximo permitido. O rascunho reúne os produtos selecionados mesmo quando a busca oculta alguns deles. O total usa centavos inteiros e `BigDecimal` na API.
 
-O rascunho é mantido em memória, inclusive durante a recriação da Activity, e é descartado ao trocar de unidade, sair da conta ou encerrar o processo. Continuar fica disponível quando há de 1 a 100 produtos e o valor avulso é zero. A API exige itens do catálogo e calcula os preços e totais; valores avulsos não são descartados nem convertidos em produtos automaticamente. Até confirmar a revisão, nenhuma venda ou movimentação de estoque é enviada.
+O rascunho é mantido em memória, inclusive durante a recriação da Activity, e é descartado ao trocar de unidade, sair da conta, encerrar o processo ou criar a venda com sucesso. Continuar fica disponível quando há de 1 a 100 produtos válidos. Ao retornar do fluxo de venda, o catálogo é atualizado com o estoque atual. A API calcula os preços e totais da venda. Até confirmar a revisão, nenhuma venda ou movimentação de estoque é enviada.
 
-Capturas renderizadas com dados de teste: [cadastro](docs/product-form-implemented.png), [produtos](docs/products-implemented.png) e [rascunho](docs/sale-draft-implemented.png).
+Capturas renderizadas com dados de teste: [cadastro](docs/product-form-implemented.png) e [gerenciar produtos](docs/products-implemented.png).
 
 ## Fluxo de venda
 
@@ -153,7 +153,7 @@ adb shell am instrument -w com.igorgoulart.smartpos.test/com.igorgoulart.smartpo
 
 O teste HiltAppJourneyTest abre a MainActivity com o grafo real de Hilt e Retrofit, substituindo apenas o endereço da API e o armazenamento por dependências de teste; cobre login, refresh, unidades, recriação da Activity e logout.
 
-O teste `ProductsSaleJourneyTest` cobre cadastro, associação à unidade, estoque inicial, seleção de produtos, teclado, total e troca de unidade com o grafo real de Hilt e Retrofit. Ele verifica que preparar o rascunho não chama endpoints de venda ou pagamento e não registra saídas de estoque.
+O teste `ProductsSaleJourneyTest` cobre cadastro, associação à unidade, estoque inicial, seleção direta de produtos na Home, busca, total e troca de unidade com o grafo real de Hilt e Retrofit. Ele verifica que preparar o rascunho não chama endpoints de venda ou pagamento e não registra saídas de estoque.
 
 `SalesFlowJourneyTest` cobre criação, desconto, dinheiro e troco, Pix, instruções de cartão, retomada, resultado, histórico, cancelamento, estorno e recuperação após resposta perdida, com Hilt e Retrofit reais apontando para um servidor HTTP de teste. `SaleReceiptTest` valida o PDF paginado e o respeito à seleção de páginas para impressão. Nenhuma venda real é criada por esses testes.
 

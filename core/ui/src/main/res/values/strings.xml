@@ -92,6 +92,11 @@
     <string name="retry">Tentar novamente</string>
     <string name="hello">Olá</string>
     <string name="hello_name">Olá, %1$s</string>
+    <string name="open_menu">Abrir menu</string>
+    <string name="zero_items_count">0 itens</string>
+    <string name="home_product_search">Buscar produto</string>
+    <string name="manage_products">Gerenciar produtos</string>
+    <string name="change_location_action">Trocar</string>
     <string name="home_prompt">O que vamos fazer hoje?</string>
     <string name="coming_soon">Em breve</string>
     <string name="shortcuts">Atalhos</string>

@@ -94,6 +94,42 @@ class CommerceViewModelTest {
         assertEquals(MAX_CENTS, model.state.value.selectionTotal)
     }
 
+    @Test fun `home selection keeps all items during search and produces a catalog only draft`() = runTest {
+        val model = model()
+        model.refreshProducts()
+        model.state.first { !it.loading }
+        assertNull(model.homeDraftForCheckout())
+        model.changeQuantity("product-1", 1)
+        model.changeQuantity("product-1", 1)
+        model.search("inexistente")
+        assertTrue(model.state.value.filteredProducts.isEmpty())
+        val draft = requireNotNull(model.homeDraftForCheckout())
+        assertEquals(2, draft.itemCount)
+        assertEquals(3980L, draft.totalCents)
+        assertEquals(0L, draft.manualCents)
+        model.bindContext("user", unit.copy(id = "unit-2"))
+        assertNull(model.homeDraftForCheckout())
+        assertEquals(0, source.stockWrites)
+    }
+
+    @Test fun `home blocks checkout when catalog refresh fails and reconciles changed stock`() = runTest {
+        val model = model()
+        model.refreshProducts()
+        model.changeQuantity("product-1", 1)
+        model.changeQuantity("product-1", 1)
+        source.catalogFailure = IOException("offline")
+        model.refreshProducts()
+        assertTrue(model.state.value.catalogLoadFailed)
+        assertNull(model.homeDraftForCheckout())
+        model.changeQuantity("product-1", -1)
+        assertEquals(2, model.state.value.selection["product-1"])
+        source.catalogFailure = null
+        source.records = listOf(product("product-1", "19.90", "1"))
+        model.refreshProducts()
+        assertFalse(model.state.value.catalogLoadFailed)
+        assertEquals(1, requireNotNull(model.homeDraftForCheckout()).itemCount)
+    }
+
     @Test fun `unit change and logout remove draft and pending form`() = runTest {
         val model = model()
         model.digit(7)
@@ -203,6 +239,7 @@ class CommerceViewModelTest {
     private class FakeProducts : ProductDataSource {
         var records = listOf(product("product-1", "19.90", "2"))
         var pending: CompletableDeferred<List<SaleProduct>>? = null
+        var catalogFailure: IOException? = null
         var createCalls = 0
         var assignCalls = 0
         var stockWrites = 0
@@ -216,7 +253,10 @@ class CommerceViewModelTest {
         var existing: UnitProductDto? = null
         val writes = mutableListOf<String>()
         private var recorded = false
-        override suspend fun products(unitId: String): List<SaleProduct> = pending?.await() ?: records
+        override suspend fun products(unitId: String): List<SaleProduct> {
+            catalogFailure?.let { throw it }
+            return pending?.await() ?: records
+        }
         override suspend fun create(request: ProductRequest): ProductDto {
             createCalls++; createFailure?.let { throw it }; writes += "create"; lastRequest = request
             return ProductDto("created", request.name, request.sku, true, request.barcode, request.description)

@@ -89,6 +89,7 @@ class LocalizationTest(private val language: String) {
     @Test fun homeAndLocationSelectorTranslateWithoutChangingBackendNames() {
         val state = HomeUiState(loading = false, profile = profile, units = listOf(unit, unit.copy(id = "second", name = "Loja Norte")), selectedUnitId = unit.id)
         compose.setContent { Localized { HomeScreen(state, AuthUiState(initializing = false), {}, {}, {}) } }
+        openLocalizedSettings()
         compose.onNodeWithText(label("Hello, Ana", "Hola, Ana")).assertIsDisplayed()
         compose.onNodeWithText("Loja Centro").assertIsDisplayed()
         compose.onNodeWithContentDescription(label("Switch location", "Cambiar de establecimiento")).performClick()
@@ -100,10 +101,16 @@ class LocalizationTest(private val language: String) {
     @Test fun accountDetailsTranslateWithoutChangingBackendProfile() {
         val state = HomeUiState(loading = false, profile = profile, units = listOf(unit), selectedUnitId = unit.id)
         compose.setContent { Localized { HomeScreen(state, AuthUiState(initializing = false), {}, {}, {}) } }
-        compose.onNodeWithContentDescription(label("My account", "Mi cuenta")).performClick()
-        compose.onNodeWithText(label("My account", "Mi cuenta")).assertIsDisplayed()
-        compose.onNodeWithText(profile.email).assertIsDisplayed()
+        openLocalizedSettings()
+        compose.onNodeWithText(label("My account", "Mi cuenta")).performClick()
+        compose.onNode(hasText(label("My account", "Mi cuenta")) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNode(hasText(profile.email) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         compose.onNodeWithText(profile.name).assertIsDisplayed()
+    }
+
+    private fun openLocalizedSettings() {
+        compose.onNodeWithContentDescription(label("Open menu", "Abrir menú")).performClick()
+        compose.onNodeWithText(label("Settings", "Configuración")).performClick()
     }
 
     @Test fun productCountsFormsAndKeypadActionsAreLocalized() {

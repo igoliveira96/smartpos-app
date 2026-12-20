@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -73,6 +74,8 @@ class AuthJourneyTest {
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
         compose.onNodeWithText("Entrar").performScrollTo().performClick()
         compose.waitUntil(20_000) { repository.session.value?.refreshToken == "refresh-2" }
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        compose.onNodeWithText("Configurações").performClick()
         compose.onNodeWithText("Olá").assertIsDisplayed()
         assertEquals("refresh-2", EncryptedSessionStore(ApplicationProvider.getApplicationContext<Context>(), "auth-journey-test").read()?.refreshToken)
         compose.onNodeWithText("Sair da conta").performClick()

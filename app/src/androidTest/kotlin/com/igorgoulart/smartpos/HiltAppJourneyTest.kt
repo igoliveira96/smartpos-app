@@ -113,6 +113,8 @@ class HiltAppJourneyTest {
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("ana@example.com")
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
         compose.onNodeWithText("Entrar").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        compose.onNodeWithText("Configurações").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("Olá, Ana")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Loja Centro").assertIsDisplayed()
         compose.waitUntil(20_000) { auth.session.value?.refreshToken == "refresh-2" }
