@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.SmartPOS" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.SmartPOS" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/smartpos_window_background</item>
+    </style>
+
+    <style name="Theme.SmartPOS.SplashBase" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/smartpos_window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/smartpos_primary</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="postSplashScreenTheme">@style/Theme.SmartPOS</item>
+    </style>
+
+    <style name="Theme.SmartPOS.Starting" parent="Theme.SmartPOS.SplashBase" />
 </resources>

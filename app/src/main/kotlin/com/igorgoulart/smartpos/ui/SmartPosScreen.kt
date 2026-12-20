@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -80,30 +81,44 @@ fun SmartPosScreen(
     authenticatedContent: (@Composable () -> Unit)? = null
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Box {
-            FluentBackground()
-            if (state.initializing) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center), color = WindowsBlue)
-            } else if (email != null) {
-                if (authenticatedContent != null) authenticatedContent()
-                else HomeScreen(homeState, state, onHomeRefresh, onUnitSelected, onLogout)
-            } else {
-                Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 24.dp)) {
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        val compact = maxHeight < 600.dp
-                        Column(
-                            Modifier.widthIn(max = 420.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = if (compact) 16.dp else 28.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            BrandHeader(stringResource(R.string.login_subtitle), compact)
-                            Spacer(Modifier.height(if (compact) 24.dp else 32.dp))
-                            LoginForm(state, onEmailChanged, onPasswordChanged, onLogin)
+        if (state.initializing) {
+            StartupScreen()
+        } else {
+            Box {
+                FluentBackground()
+                if (email != null) {
+                    if (authenticatedContent != null) authenticatedContent()
+                    else HomeScreen(homeState, state, onHomeRefresh, onUnitSelected, onLogout)
+                } else {
+                    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 24.dp)) {
+                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            val compact = maxHeight < 600.dp
+                            Column(
+                                Modifier.widthIn(max = 420.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = if (compact) 16.dp else 28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                BrandHeader(stringResource(R.string.login_subtitle), compact)
+                                Spacer(Modifier.height(if (compact) 24.dp else 32.dp))
+                                LoginForm(state, onEmailChanged, onPasswordChanged, onLogin)
+                            }
                         }
+                        TerminalFooter()
                     }
-                    TerminalFooter()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StartupScreen() {
+    Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
+        SmartPosLogo(size = 160.dp, shape = CircleShape)
+        CircularProgressIndicator(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).size(24.dp),
+            color = MaterialTheme.colorScheme.primary,
+            strokeWidth = 2.dp
+        )
     }
 }
 

@@ -25,6 +25,22 @@ class SmartPosScreenTest {
     val compose = createComposeRule()
 
     @Test
+    fun startupShowsBrandedLogoUntilSessionIsRestored() {
+        var state by mutableStateOf(AuthUiState())
+        compose.setContent {
+            SmartPOSTheme { SmartPosScreen(state, null, {}, {}, {}, {}) }
+        }
+
+        compose.onNodeWithTag("smartpos-logo").assertIsDisplayed()
+        compose.onNodeWithText("Entrar").assertDoesNotExist()
+
+        compose.runOnIdle { state = state.copy(initializing = false) }
+
+        compose.onNodeWithTag("smartpos-logo").assertIsDisplayed()
+        compose.onNodeWithText("Entrar").assertIsDisplayed()
+    }
+
+    @Test
     fun loginShowsHomeAndLogoutReturnsToLogin() {
         var submittedEmail = ""
         var submittedPassword = ""
