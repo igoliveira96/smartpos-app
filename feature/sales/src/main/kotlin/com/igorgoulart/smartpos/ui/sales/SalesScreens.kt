@@ -174,7 +174,7 @@ private fun FailureScreen(s: SalesUiState, m: SalesViewModel) {
 
 @Composable
 private fun HistoryScreen(s: SalesUiState, m: SalesViewModel) {
-    SalesFrame(s, stringResource(R.string.sales), m::close) {
+    SalesFrame(s, stringResource(R.string.sales_history), m::close) {
         if (s.operation != null) TextButton(onClick = m::showRecovery, enabled = !s.busy) { Text(stringResource(R.string.check_pending_operation)) }
         SaleError(s.error)
         TextButton(onClick = { m.loadHistory(true) }, enabled = !s.busy) { Text(stringResource(R.string.refresh_sales)) }

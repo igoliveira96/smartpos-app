@@ -5,17 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.assertHasNoClickAction
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
 import com.igorgoulart.smartpos.data.StoreUnit
 import com.igorgoulart.smartpos.data.UserProfile
@@ -42,6 +33,7 @@ class HomeScreenTest {
                 HomeScreen(current, AuthUiState(initializing = false), {}, { confirmed = it; current = current.copy(selectedUnitId = it) }, {})
             }
         }
+        openSettings()
         compose.onNodeWithContentDescription("Trocar unidade").performClick()
         compose.onNodeWithText("Loja Norte").performClick()
         compose.onNodeWithContentDescription("Fechar seleção de unidade").performClick()
@@ -54,7 +46,7 @@ class HomeScreenTest {
         compose.onNodeWithText("Confirmar unidade").performClick()
         assertEquals("2", confirmed)
         compose.onNodeWithText("NRT-002").assertIsDisplayed()
-        compose.onNodeWithText("Nova venda").assertIsNotEnabled()
+        compose.onNodeWithText("Gerenciar produtos").assertIsNotEnabled()
     }
 
     @Test
@@ -62,10 +54,11 @@ class HomeScreenTest {
         compose.setContent {
             SmartPOSTheme { HomeScreen(state.copy(units = units.take(1)), AuthUiState(initializing = false), {}, {}, {}) }
         }
+        openSettings()
         compose.onNodeWithTag("unit-selector").assertHasNoClickAction()
-        compose.onNodeWithContentDescription("Minha conta").performClick()
+        compose.onNodeWithText("Minha conta").performClick()
         compose.onNodeWithText("Ana Martins").assertIsDisplayed()
-        compose.onNodeWithText("ana@example.com").assertIsDisplayed()
+        compose.onAllNodesWithText("ana@example.com").filterToOne(hasAnyAncestor(isDialog())).assertIsDisplayed()
         compose.onNodeWithText("Fechar").performClick()
         compose.onNodeWithText("Olá, Ana").assertIsDisplayed()
     }
@@ -75,11 +68,17 @@ class HomeScreenTest {
         compose.setContent {
             SmartPOSTheme { HomeScreen(state.copy(units = emptyList(), selectedUnitId = null), AuthUiState(initializing = false), {}, {}, {}) }
         }
+        openSettings()
         compose.onNodeWithText("Nenhuma unidade disponível").assertIsDisplayed()
         compose.onNodeWithText("Solicite acesso ao administrador.").assertIsDisplayed()
-        compose.onNodeWithText("Unidades").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Unidades").performScrollTo().performClick()
         compose.onNodeWithText("Você ainda não tem unidades ativas vinculadas.").assertIsDisplayed()
         compose.onNodeWithText("Confirmar unidade").assertIsNotEnabled()
+    }
+
+    private fun openSettings() {
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        compose.onNodeWithText("Configurações").performClick()
     }
 
     @Test
@@ -88,7 +87,7 @@ class HomeScreenTest {
         compose.setContent {
             SmartPOSTheme { HomeScreen(HomeUiState(loading = false, error = com.igorgoulart.smartpos.ui.UiText(R.string.connection_failed)), AuthUiState(initializing = false), { retries++ }, {}, {}) }
         }
-        compose.onNodeWithText("Tentar novamente").performScrollTo().performClick()
+        compose.onNodeWithText("Tentar novamente").performClick()
         assertEquals(1, retries)
     }
 }

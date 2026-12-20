@@ -19,6 +19,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +42,7 @@ data class CommerceUiState(
     val page: CommercePage = CommercePage.HOME,
     val products: List<SaleProduct> = emptyList(),
     val loading: Boolean = false,
+    val catalogLoadFailed: Boolean = false,
     val saving: Boolean = false,
     val query: String = "",
     val error: UiText? = null,
@@ -151,16 +153,21 @@ class CommerceViewModel @Inject constructor(
             current.update { it.copy(loading = true, error = null) }
             try {
                 val products = repository.products(unit.id)
+                ensureActive()
                 current.update { state ->
                     val valid = state.selection.mapNotNull { (id, quantity) ->
                         val product = products.firstOrNull { it.id == id }
                         val available = product?.stock?.min(BigDecimal(999_999))?.toInt() ?: 0
                         minOf(quantity, available).takeIf { it > 0 }?.let { id to it }
                     }.toMap()
-                    state.copy(products = products, selection = valid, loading = false)
+                    state.copy(
+                        products = products, selection = valid, loading = false, catalogLoadFailed = false,
+                        error = if (state.page == CommercePage.HOME && state.selection != valid) UiText(R.string.stock_changed) else null
+                    )
                 }
             } catch (exception: IOException) {
-                current.update { it.copy(loading = false, error = message(exception)) }
+                ensureActive()
+                current.update { it.copy(loading = false, catalogLoadFailed = true, error = message(exception)) }
             }
         }
     }
@@ -256,16 +263,32 @@ class CommerceViewModel @Inject constructor(
 
     fun changeQuantity(id: String, delta: Int) {
         val state = current.value
-        if (state.page != CommercePage.SELECT_PRODUCTS || state.loading) return
+        if (state.page != CommercePage.HOME && state.page != CommercePage.SELECT_PRODUCTS) return
+        if (state.loading || state.catalogLoadFailed) return
         val product = state.products.firstOrNull { it.id == id } ?: return
         val next = (state.selection[id] ?: 0) + delta
         if (next < 0 || next > 999_999 || product.stock == null || BigDecimal(next) > product.stock) {
             current.update { it.copy(error = UiText(R.string.quantity_unavailable)) }; return
         }
         val selection = state.selection.toMutableMap().apply { if (next == 0) remove(id) else put(id, next) }
+        if (state.page == CommercePage.HOME && selection.size > 100) {
+            current.update { it.copy(error = UiText(R.string.sale_product_limit)) }
+            return
+        }
         val total = boundedTotal(state.products.mapNotNull { product -> selection[product.id]?.let { DraftLine(product, it) } })
-        if (total > MAX_CENTS - state.draft.manualCents) { limitError(); return }
+        val manualCents = if (state.page == CommercePage.SELECT_PRODUCTS) state.draft.manualCents else 0
+        if (total > MAX_CENTS - manualCents && (state.page != CommercePage.HOME || delta > 0)) {
+            limitError()
+            return
+        }
         current.update { it.copy(selection = selection, error = null) }
+    }
+
+    fun homeDraftForCheckout(): SaleDraft? {
+        val state = current.value
+        if (state.page != CommercePage.HOME || state.unit == null || state.loading || state.catalogLoadFailed) return null
+        val draft = SaleDraft(lines = state.selectedLines)
+        return draft.takeIf { it.lines.size in 1..100 && it.totalCents <= MAX_CENTS }
     }
 
     fun confirmSelection() {

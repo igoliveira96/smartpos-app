@@ -103,6 +103,8 @@ class HomeJourneyTest {
         compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
         compose.onNodeWithText("Entrar").performScrollTo().performClick()
         compose.waitUntil(10_000) { homeModel.state.value.profile != null }
+        compose.onNodeWithContentDescription("Abrir menu").performClick()
+        compose.onNodeWithText("Configurações").performClick()
         compose.onNodeWithText("Olá, Ana").assertIsDisplayed()
         assertEquals(2, homeModel.state.value.units.size)
         compose.onNodeWithContentDescription("Trocar unidade").performClick()
