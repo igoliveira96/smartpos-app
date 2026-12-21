@@ -250,4 +250,6 @@
     <string name="assistant_invalid_request">Não foi possível processar a mensagem. Confira os dados informados.</string>
     <string name="assistant_unit_unavailable">A unidade selecionada está indisponível.</string>
     <string name="assistant_uncertain_outcome">Não foi possível confirmar o resultado. Confira o estoque antes de solicitar uma nova movimentação.</string>
+    <string name="assistant_clear_chat">Limpar conversa</string>
+    <string name="assistant_clear_chat_description">Deseja apagar as mensagens e o texto em edição desta conversa?</string>
 </resources>

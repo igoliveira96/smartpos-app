@@ -250,4 +250,6 @@
     <string name="assistant_invalid_request">No se pudo procesar el mensaje. Comprueba los datos proporcionados.</string>
     <string name="assistant_unit_unavailable">La tienda seleccionada no está disponible.</string>
     <string name="assistant_uncertain_outcome">No se pudo confirmar el resultado. Consulta el inventario antes de solicitar otro movimiento.</string>
+    <string name="assistant_clear_chat">Limpiar conversación</string>
+    <string name="assistant_clear_chat_description">¿Quieres borrar los mensajes y el texto en edición de esta conversación?</string>
 </resources>

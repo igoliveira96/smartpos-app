@@ -102,7 +102,8 @@ class MainActivity : ComponentActivity() {
                                     if (assistantState.completedRequests == 0) commerceViewModel.refreshProducts()
                                 },
                                 onEdit = assistantViewModel::edit,
-                                onSend = assistantViewModel::send
+                                onSend = assistantViewModel::send,
+                                onClear = assistantViewModel::clearConversation
                             )
                         } else if (salesState.page != SalesPage.CLOSED) {
                             SalesRoot(salesState, salesViewModel) {

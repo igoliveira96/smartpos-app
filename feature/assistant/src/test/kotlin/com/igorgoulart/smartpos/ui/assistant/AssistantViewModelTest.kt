@@ -81,6 +81,32 @@ class AssistantViewModelTest {
         assertFalse(model.state.value.sending)
     }
 
+    @Test fun clearingConversationPreservesContextAndDoesNotReplayRequests() = runTest {
+        val pending = CompletableDeferred<AssistantResponse>()
+        var calls = 0
+        val model = AssistantViewModel { _, _ -> calls++; pending.await() }
+        model.bindContext("user", unit)
+        model.open()
+        assertFalse(model.state.value.canClear)
+        model.edit("Estoque?")
+        model.send()
+        model.edit("Unsent text")
+        assertFalse(model.state.value.canClear)
+        model.clearConversation()
+        assertEquals(1, model.state.value.messages.size)
+        pending.complete(AssistantResponse("Stock checked."))
+        assertTrue(model.state.value.canClear)
+        model.clearConversation()
+        assertTrue(model.state.value.messages.isEmpty())
+        assertEquals("", model.state.value.composer)
+        assertNull(model.state.value.error)
+        assertEquals(unit, model.state.value.unit)
+        assertTrue(model.state.value.open)
+        assertEquals(1, model.state.value.completedRequests)
+        assertEquals(1, calls)
+        assertFalse(model.state.value.canClear)
+    }
+
     @Test fun changingUnitClearsPendingConversation() = runTest {
         val pending = CompletableDeferred<AssistantResponse>()
         val model = AssistantViewModel { _, _ -> pending.await() }

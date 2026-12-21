@@ -170,7 +170,7 @@ class LocalizationTest(private val language: String) {
                     messages = if (transcript) listOf(ChatMessage("Estoque?", true), ChatMessage("Há 2 produtos.", false)) else emptyList(),
                     error = if (transcript) UiText(R.string.assistant_uncertain_outcome) else null
                 )
-                AssistantScreen(state, {}, {}, {})
+                AssistantScreen(state, {}, {}, {}, {})
             }
         }
         compose.onNodeWithText(label("Hello! How can I help?", "¡Hola! ¿Cómo puedo ayudar?")).assertIsDisplayed()
