@@ -31,6 +31,9 @@ data class AssistantUiState(
     val error: UiText? = null,
     val completedRequests: Int = 0
 ) {
+    val canClear: Boolean
+        get() = open && !sending && (messages.isNotEmpty() || composer.isNotEmpty() || error != null)
+
     val canSend: Boolean
         get() = open && unit != null && !sending &&
             composer.isNotBlank() && composer.trim().length <= ASSISTANT_MESSAGE_LIMIT
@@ -64,6 +67,12 @@ class AssistantViewModel @Inject constructor(private val source: AssistantDataSo
 
     fun edit(text: String) {
         current.value = current.value.copy(composer = text)
+    }
+
+    fun clearConversation() {
+        val previous = current.value
+        if (!previous.canClear) return
+        current.value = previous.copy(messages = emptyList(), composer = "", error = null)
     }
 
     fun send() {

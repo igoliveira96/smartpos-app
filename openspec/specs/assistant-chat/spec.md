@@ -44,7 +44,7 @@ The app SHALL send each submitted message once through its authenticated API cli
 - **THEN** the app displays appropriate localized access feedback or follows its existing session-expiration flow
 
 ### Requirement: Conversation context lifecycle
-The app SHALL retain the transcript and composer for the current authenticated account and unit across configuration changes and navigation. The transcript SHALL be cleared when the account or unit changes. Each API request SHALL contain only the current message, according to the current backend contract.
+The app SHALL retain the transcript and composer for the current authenticated account and unit across configuration changes and navigation. The transcript SHALL be cleared when the account or unit changes, or when the operator confirms the clear conversation action. Each API request SHALL contain only the current message, according to the current backend contract.
 
 #### Scenario: Rotate or reopen
 - **WHEN** the screen is recreated or the operator returns to the chat for the same account and unit
@@ -53,6 +53,15 @@ The app SHALL retain the transcript and composer for the current authenticated a
 #### Scenario: Switch account or unit during a request
 - **WHEN** the operator signs out, changes account or selects a different unit while a request is pending
 - **THEN** the old conversation and composer are cleared and late responses cannot appear in the new context
+
+#### Scenario: Clear the current conversation
+- **WHEN** the operator confirms clearing the conversation after any pending message completes
+- **THEN** the transcript, unsent text and visible error are removed and the welcome state is displayed
+- **AND** the selected unit, sale draft and previous stock operations are preserved
+
+#### Scenario: Cancel clearing or wait for a pending request
+- **WHEN** the operator cancels the clear dialog or a request is in flight
+- **THEN** the conversation is retained and no request is replayed
 
 ### Requirement: Failure handling and stock refresh
 The app SHALL display actionable localized errors for assistant API and connectivity failures. It SHALL avoid automatic resubmission of assistant messages and SHALL refresh the catalog on return to Home.

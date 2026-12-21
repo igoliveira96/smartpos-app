@@ -11,6 +11,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,9 +39,11 @@ fun AssistantScreen(
     state: AssistantUiState,
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
-    onSend: () -> Unit
+    onSend: () -> Unit,
+    onClear: () -> Unit
 ) {
     BackHandler(onBack = onBack)
+    var clearDialogVisible by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val lowStock = stringResource(R.string.assistant_low_stock_prompt)
     val entry = stringResource(R.string.assistant_entry_prompt)
@@ -45,6 +51,25 @@ fun AssistantScreen(
     val rows = state.messages.size + (if (state.sending) 1 else 0) + (if (state.error != null) 1 else 0)
     LaunchedEffect(rows) {
         if (rows > 0 && hasMessages) listState.animateScrollToItem(rows - 1)
+    }
+
+    if (clearDialogVisible && state.canClear) {
+        AlertDialog(
+            onDismissRequest = { clearDialogVisible = false },
+            title = { Text(stringResource(R.string.assistant_clear_chat)) },
+            text = { Text(stringResource(R.string.assistant_clear_chat_description)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    clearDialogVisible = false
+                    onClear()
+                }, modifier = Modifier.testTag("assistant-confirm-clear")) {
+                    Text(stringResource(R.string.clear))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { clearDialogVisible = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -59,6 +84,13 @@ fun AssistantScreen(
                 Column(Modifier.padding(start = 10.dp).weight(1f)) {
                     Text(stringResource(R.string.assistant_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     state.unit?.let { Text(it.name, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) }
+                }
+                IconButton(
+                    onClick = { clearDialogVisible = true },
+                    enabled = state.canClear,
+                    modifier = Modifier.testTag("assistant-clear")
+                ) {
+                    Icon(painterResource(R.drawable.ic_trash), stringResource(R.string.assistant_clear_chat))
                 }
             }
             HorizontalDivider()
@@ -173,6 +205,6 @@ private fun ErrorPreview() = AssistantPreview(AssistantUiState(messages = listOf
 @Composable
 private fun AssistantPreview(state: AssistantUiState) {
     SmartPOSTheme {
-        AssistantScreen(state.copy(open = true, unit = StoreUnit("preview", "Loja Centro", "CTR", true)), {}, {}, {})
+        AssistantScreen(state.copy(open = true, unit = StoreUnit("preview", "Loja Centro", "CTR", true)), {}, {}, {}, {})
     }
 }

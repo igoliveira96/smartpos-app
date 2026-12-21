@@ -237,6 +237,14 @@ class ProductsSaleJourneyTest {
         compose.waitUntil(5_000) { requests.count { it.path == "/api/v1/units/unit-1/products/coffee/stock" } >= 2 }
         compose.onNodeWithTag("home-assistant").performClick()
         waitFor("Adicionei 10 unidades de Café especial.")
+        compose.onNodeWithTag("assistant-clear").performClick()
+        compose.onNodeWithText("Cancelar").performClick()
+        compose.onNodeWithText("Adicionei 10 unidades de Café especial.").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-clear").performClick()
+        compose.onNodeWithTag("assistant-confirm-clear").performClick()
+        waitFor("Olá! Como posso ajudar?")
+        compose.onNodeWithText("Adicionei 10 unidades de Café especial.").assertDoesNotExist()
+        compose.onNodeWithTag("assistant-clear").assertIsNotEnabled()
         val chatRequests = requests.filter { it.path == "/api/v1/units/unit-1/assistant/chat" }
         assertEquals(3, chatRequests.size)
         assertTrue(chatRequests.all { it.getHeader("Authorization") == "Bearer access" })
