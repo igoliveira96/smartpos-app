@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -56,7 +57,8 @@ internal fun SaleCatalogScreen(
     onQuantityChange: (String, Int) -> Unit,
     onCheckout: (() -> Unit)?,
     onRefreshCatalog: () -> Unit,
-    onRefreshHome: () -> Unit
+    onRefreshHome: () -> Unit,
+    onAssistant: (() -> Unit)?
 ) {
     val ready = catalog.available && !auth.busy
     val quantities = catalog.draft.lines.associate { it.product.id to it.quantity }
@@ -118,6 +120,16 @@ internal fun SaleCatalogScreen(
         }
         if (catalog.draft.totalCents > MAX_CENTS) {
             Text(stringResource(R.string.total_limit_exceeded), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        }
+        if (onAssistant != null) {
+            ExtendedFloatingActionButton(
+                onClick = onAssistant,
+                icon = { Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null) },
+                text = { Text(stringResource(R.string.assistant_title)) },
+                containerColor = WindowsBlue,
+                contentColor = Color.White,
+                modifier = Modifier.align(Alignment.End).padding(bottom = 12.dp).testTag("home-assistant")
+            )
         }
         HorizontalDivider(color = HomeBorder)
         Row(

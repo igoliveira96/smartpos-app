@@ -1,5 +1,7 @@
 package com.igorgoulart.smartpos.di
 
+import com.igorgoulart.smartpos.data.assistant.AssistantDataSource
+import com.igorgoulart.smartpos.data.assistant.AssistantRepository
 import com.igorgoulart.smartpos.data.AuthDataSource
 import com.igorgoulart.smartpos.data.AuthRepository
 import com.igorgoulart.smartpos.data.HomeDataSource
@@ -17,6 +19,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindAssistant(repository: AssistantRepository): AssistantDataSource
+
     @Binds
     @Singleton
     abstract fun bindAuthDataSource(repository: AuthRepository): AuthDataSource

@@ -1,5 +1,6 @@
 package com.igorgoulart.smartpos.di
 
+import com.igorgoulart.smartpos.data.assistant.AssistantApi
 import com.igorgoulart.smartpos.data.AuthApi
 import com.igorgoulart.smartpos.data.AuthRepository
 import com.igorgoulart.smartpos.data.HomeApi
@@ -71,6 +72,20 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideSalesApi(@AuthenticatedApi retrofit: Retrofit): SalesApi = retrofit.create(SalesApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAssistantApi(
+        @ApiBaseUrl baseUrl: String,
+        @AuthenticatedApi client: OkHttpClient,
+        json: Json
+    ): AssistantApi {
+        val assistantClient = client.newBuilder()
+            .readTimeout(90, TimeUnit.SECONDS)
+            .callTimeout(120, TimeUnit.SECONDS)
+            .build()
+        return retrofit(baseUrl, assistantClient, json).create(AssistantApi::class.java)
+    }
 
     @Provides
     fun provideSessions(repository: AuthRepository): StateFlow<Session?> = repository.session

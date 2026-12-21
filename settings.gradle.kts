@@ -34,4 +34,4 @@ rootProject.name = "SmartPOS"
 
 include(":app")
 
-include(":core:model", ":core:data", ":core:ui", ":feature:auth", ":feature:home", ":feature:commerce", ":feature:sales")
+include(":core:model", ":core:data", ":core:ui", ":feature:auth", ":feature:home", ":feature:commerce", ":feature:sales", ":feature:assistant")

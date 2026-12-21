@@ -236,4 +236,18 @@
         <item quantity="many">%1$d productos</item>
         <item quantity="other">%1$d productos</item>
     </plurals>
+    <string name="assistant_title">SmartPOS AI</string>
+    <string name="assistant_welcome">¡Hola! ¿Cómo puedo ayudar?</string>
+    <string name="assistant_intro">Consulta el inventario de tu tienda o registra una entrada de mercancía.</string>
+    <string name="assistant_low_stock_title">Consultar inventario</string>
+    <string name="assistant_low_stock_prompt">¿Qué productos tienen poco stock?</string>
+    <string name="assistant_entry_title">Agregar inventario</string>
+    <string name="assistant_entry_prompt">Agrega [cantidad] unidades de [nombre exacto del producto] al inventario por [motivo].</string>
+    <string name="assistant_waiting">Esperando respuesta…</string>
+    <string name="assistant_hint">Pregunta sobre tu negocio…</string>
+    <string name="assistant_send">Enviar</string>
+    <string name="assistant_message_limit">Introduce hasta %1$d caracteres.</string>
+    <string name="assistant_invalid_request">No se pudo procesar el mensaje. Comprueba los datos proporcionados.</string>
+    <string name="assistant_unit_unavailable">La tienda seleccionada no está disponible.</string>
+    <string name="assistant_uncertain_outcome">No se pudo confirmar el resultado. Consulta el inventario antes de solicitar otro movimiento.</string>
 </resources>
