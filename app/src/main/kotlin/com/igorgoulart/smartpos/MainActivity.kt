@@ -24,6 +24,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.igorgoulart.smartpos.ui.assistant.AssistantScreen
+import com.igorgoulart.smartpos.ui.assistant.AssistantViewModel
 import com.igorgoulart.smartpos.ui.AuthViewModel
 import com.igorgoulart.smartpos.ui.SmartPosScreen
 import com.igorgoulart.smartpos.ui.home.HomeViewModel
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
     private val homeViewModel: HomeViewModel by viewModels()
     private val salesViewModel: SalesViewModel by viewModels()
     private val commerceViewModel: CommerceViewModel by viewModels()
+    private val assistantViewModel: AssistantViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -60,6 +63,18 @@ class MainActivity : ComponentActivity() {
             val homeState by homeViewModel.state.collectAsStateWithLifecycle()
             val salesState by salesViewModel.state.collectAsStateWithLifecycle()
             val commerceState by commerceViewModel.state.collectAsStateWithLifecycle()
+            val assistantState by assistantViewModel.state.collectAsStateWithLifecycle()
+            val assistantOwner = homeState.profile?.takeIf { it.active && it.email.equals(session?.email, ignoreCase = true) }?.id
+            val assistantAvailable = assistantOwner != null && homeState.selectedUnit?.active == true &&
+                assistantState.ownerId == assistantOwner && assistantState.unit?.id == homeState.selectedUnitId
+            LaunchedEffect(assistantOwner, homeState.selectedUnit) {
+                assistantViewModel.bindContext(assistantOwner, homeState.selectedUnit)
+            }
+            LaunchedEffect(assistantState.open, assistantState.completedRequests, assistantAvailable) {
+                if (!assistantState.open && assistantAvailable && assistantState.completedRequests > 0) {
+                    commerceViewModel.refreshProducts()
+                }
+            }
             LaunchedEffect(homeState.profile?.id, homeState.selectedUnit) {
                 commerceViewModel.bindContext(homeState.profile?.id, homeState.selectedUnit)
                 salesViewModel.bindContext(homeState.profile?.id, homeState.selectedUnit)
@@ -79,7 +94,17 @@ class MainActivity : ComponentActivity() {
                     authViewModel::emailChanged, authViewModel::passwordChanged, authViewModel::login, authViewModel::logout,
                     homeState, homeViewModel::refresh, homeViewModel::selectUnit,
                     authenticatedContent = {
-                        if (salesState.page != SalesPage.CLOSED) {
+                        if (assistantState.open && assistantAvailable) {
+                            AssistantScreen(
+                                state = assistantState,
+                                onBack = {
+                                    assistantViewModel.close()
+                                    if (assistantState.completedRequests == 0) commerceViewModel.refreshProducts()
+                                },
+                                onEdit = assistantViewModel::edit,
+                                onSend = assistantViewModel::send
+                            )
+                        } else if (salesState.page != SalesPage.CLOSED) {
                             SalesRoot(salesState, salesViewModel) {
                                 commerceViewModel.clearDraft()
                                 homeNavigation.removeState("home")
@@ -115,7 +140,8 @@ class MainActivity : ComponentActivity() {
                                         onSearch = commerceViewModel::search,
                                         onQuantityChange = commerceViewModel::changeQuantity,
                                         onCheckout = { commerceViewModel.homeDraftForCheckout()?.let(salesViewModel::review) },
-                                        onRefreshCatalog = commerceViewModel::refreshProducts
+                                        onRefreshCatalog = commerceViewModel::refreshProducts,
+                                        onAssistant = if (assistantAvailable) assistantViewModel::open else null
                                     )
                                 }
                             }

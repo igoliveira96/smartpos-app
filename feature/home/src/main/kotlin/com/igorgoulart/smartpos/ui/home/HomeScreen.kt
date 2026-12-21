@@ -51,7 +51,8 @@ fun HomeScreen(
     onSearch: (String) -> Unit = {},
     onQuantityChange: (String, Int) -> Unit = { _, _ -> },
     onCheckout: (() -> Unit)? = null,
-    onRefreshCatalog: () -> Unit = onRefresh
+    onRefreshCatalog: () -> Unit = onRefresh,
+    onAssistant: (() -> Unit)? = null
 ) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -110,7 +111,8 @@ fun HomeScreen(
                     focus.clearFocus()
                     scope.launch { drawer.open() }
                 },
-                onSearch, onQuantityChange, onCheckout, onRefreshCatalog, onRefresh
+                onSearch, onQuantityChange, onCheckout, onRefreshCatalog, onRefresh,
+                onAssistant = if (canAccessUnit && state.selectedUnit?.active == true) onAssistant else null
             )
         }
     }

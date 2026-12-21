@@ -234,4 +234,18 @@
         <item quantity="one">%1$d product</item>
         <item quantity="other">%1$d products</item>
     </plurals>
+    <string name="assistant_title">SmartPOS AI</string>
+    <string name="assistant_welcome">Hello! How can I help?</string>
+    <string name="assistant_intro">Check your store inventory or record a stock entry.</string>
+    <string name="assistant_low_stock_title">Check inventory</string>
+    <string name="assistant_low_stock_prompt">Which products are low in stock?</string>
+    <string name="assistant_entry_title">Add inventory</string>
+    <string name="assistant_entry_prompt">Add [quantity] units of [exact product name] to inventory for [reason].</string>
+    <string name="assistant_waiting">Waiting for a response…</string>
+    <string name="assistant_hint">Ask about your store…</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_message_limit">Enter up to %1$d characters.</string>
+    <string name="assistant_invalid_request">The message could not be processed. Check the information provided.</string>
+    <string name="assistant_unit_unavailable">The selected store is unavailable.</string>
+    <string name="assistant_uncertain_outcome">The outcome could not be confirmed. Check inventory before requesting another movement.</string>
 </resources>

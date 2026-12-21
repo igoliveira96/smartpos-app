@@ -236,4 +236,18 @@
         <item quantity="many">%1$d produtos</item>
         <item quantity="other">%1$d produtos</item>
     </plurals>
+    <string name="assistant_title">SmartPOS AI</string>
+    <string name="assistant_welcome">Olá! Como posso ajudar?</string>
+    <string name="assistant_intro">Consulte o estoque da sua loja ou registre uma entrada de mercadoria.</string>
+    <string name="assistant_low_stock_title">Consultar estoque</string>
+    <string name="assistant_low_stock_prompt">Quais produtos estão com estoque baixo?</string>
+    <string name="assistant_entry_title">Adicionar estoque</string>
+    <string name="assistant_entry_prompt">Adicione [quantidade] unidades de [nome exato do produto] ao estoque por [motivo].</string>
+    <string name="assistant_waiting">Aguardando resposta…</string>
+    <string name="assistant_hint">Pergunte sobre seu negócio…</string>
+    <string name="assistant_send">Enviar</string>
+    <string name="assistant_message_limit">Informe até %1$d caracteres.</string>
+    <string name="assistant_invalid_request">Não foi possível processar a mensagem. Confira os dados informados.</string>
+    <string name="assistant_unit_unavailable">A unidade selecionada está indisponível.</string>
+    <string name="assistant_uncertain_outcome">Não foi possível confirmar o resultado. Confira o estoque antes de solicitar uma nova movimentação.</string>
 </resources>

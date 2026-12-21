@@ -10,6 +10,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
 import com.igorgoulart.smartpos.data.*
 import com.igorgoulart.smartpos.data.products.*
+import com.igorgoulart.smartpos.data.assistant.AssistantRequest
+import com.igorgoulart.smartpos.data.assistant.AssistantResponse
 import com.igorgoulart.smartpos.di.ApiBaseUrl
 import com.igorgoulart.smartpos.di.EndpointModule
 import com.igorgoulart.smartpos.di.StorageModule
@@ -66,6 +68,7 @@ class ProductsSaleJourneyTest {
     }
     @Volatile private var assigned = false
     @Volatile private var initialStock = BigDecimal.ZERO
+    @Volatile private var coffeeStock = BigDecimal("2.000")
 
     @Before fun setUp() {
         server = MockWebServer().apply {
@@ -90,8 +93,20 @@ class ProductsSaleJourneyTest {
                             }
                             json(ProductPage(products, 0, 1, products.size.toLong()))
                         }
+                        path == "/api/v1/units/unit-1/assistant/chat" -> {
+                            val message = Json.decodeFromString<AssistantRequest>(request.body.clone().readUtf8()).message
+                            when {
+                                message.contains("Adicione 10") -> {
+                                    coffeeStock += BigDecimal.TEN
+                                    json(AssistantResponse("Adicionei 10 unidades de Café especial."))
+                                }
+                                message == "Acesso negado" -> MockResponse().setResponseCode(403)
+                                else -> json(AssistantResponse("Café especial: 2 unidades."))
+                                    .setBodyDelay(1500, java.util.concurrent.TimeUnit.MILLISECONDS)
+                            }
+                        }
                         path == "/api/v1/units/unit-2/products" -> json(ProductPage<UnitProductDto>(emptyList(), 0, 0, 0))
-                        path == "/api/v1/units/unit-1/products/coffee/stock" -> json(StockDto("a-coffee", BigDecimal("2.000")))
+                        path == "/api/v1/units/unit-1/products/coffee/stock" -> json(StockDto("a-coffee", coffeeStock))
                         path == "/api/v1/units/unit-1/products/chocolate/stock" -> json(StockDto("a-chocolate", initialStock))
                         path?.startsWith("/api/v1/units/unit-1/products/product-") == true && path.endsWith("/stock") ->
                             json(StockDto("a-${path.substringBeforeLast('/').substringAfterLast('/')}", BigDecimal("10")))
@@ -188,6 +203,43 @@ class ProductsSaleJourneyTest {
         assertEquals("ENTRY", Json.parseToJsonElement(entry.body.readUtf8()).jsonObject.getValue("type").jsonPrimitive.content)
         assertTrue(requests.none { it.path.orEmpty().contains("/sales") || it.path.orEmpty().contains("/payments") })
         assertTrue(requests.filter { it.path?.startsWith("/api/v1/units/") == true }.all { it.getHeader("Authorization") == "Bearer access" })
+    }
+
+    @Test fun assistantChatPreservesDraftAndRefreshesStock() {
+        compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size == 2 }
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput(profile.email)
+        compose.onAllNodes(hasSetTextAction())[1].performTextInput("test-password")
+        compose.onNodeWithText("Entrar").performScrollTo().performClick()
+        waitFor(coffee.name)
+        compose.onNodeWithContentDescription("Adicionar ${coffee.name}").performClick()
+        compose.onNodeWithTag("home-assistant").performClick()
+        waitFor("Olá! Como posso ajudar?")
+        screenshot("assistant-welcome-test.png")
+        compose.onNodeWithText("Consultar estoque").performClick()
+        compose.onNodeWithTag("assistant-send").performClick()
+        compose.onNodeWithTag("assistant-loading").assertIsDisplayed()
+        waitFor("Café especial: 2 unidades.")
+        screenshot("assistant-answer-test.png")
+        scenario?.recreate()
+        waitFor("Café especial: 2 unidades.")
+        compose.onNodeWithTag("assistant-input").performTextReplacement(
+            "Adicione 10 unidades de Café especial ao estoque por recebimento."
+        )
+        compose.onNodeWithTag("assistant-send").performClick()
+        waitFor("Adicionei 10 unidades de Café especial.")
+        compose.onNodeWithTag("assistant-input").performTextReplacement("Acesso negado")
+        compose.onNodeWithTag("assistant-send").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("assistant-error").fetchSemanticsNodes().isNotEmpty() }
+        Espresso.closeSoftKeyboard()
+        compose.onNodeWithTag("assistant-back").performClick()
+        waitFor(coffee.name)
+        compose.onNodeWithTag("home-sale-total").assertTextContains("19,90", substring = true)
+        compose.waitUntil(5_000) { requests.count { it.path == "/api/v1/units/unit-1/products/coffee/stock" } >= 2 }
+        compose.onNodeWithTag("home-assistant").performClick()
+        waitFor("Adicionei 10 unidades de Café especial.")
+        val chatRequests = requests.filter { it.path == "/api/v1/units/unit-1/assistant/chat" }
+        assertEquals(3, chatRequests.size)
+        assertTrue(chatRequests.all { it.getHeader("Authorization") == "Bearer access" })
     }
 
     private fun field(tag: String): SemanticsNodeInteraction = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)))

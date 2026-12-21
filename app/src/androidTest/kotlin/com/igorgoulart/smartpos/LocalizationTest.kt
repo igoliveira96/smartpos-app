@@ -26,6 +26,9 @@ import com.igorgoulart.smartpos.data.products.UnitProductDto
 import com.igorgoulart.smartpos.data.sales.*
 import com.igorgoulart.smartpos.ui.*
 import com.igorgoulart.smartpos.ui.commerce.*
+import com.igorgoulart.smartpos.ui.assistant.AssistantScreen
+import com.igorgoulart.smartpos.ui.assistant.AssistantUiState
+import com.igorgoulart.smartpos.ui.assistant.ChatMessage
 import com.igorgoulart.smartpos.ui.home.*
 import com.igorgoulart.smartpos.ui.sales.*
 import com.igorgoulart.smartpos.ui.theme.SmartPOSTheme
@@ -156,6 +159,30 @@ class LocalizationTest(private val language: String) {
         compose.onNodeWithText(label("Confirm the Pix transfer has reached the account before recording payment.", "Confirma la recepción del Pix en la cuenta antes de registrar el pago.")).assertIsDisplayed()
         compose.onNodeWithText(label("Insufficient stock to complete this sale. Check the available quantities.", "Existencias insuficientes para completar esta venta. Revisa las cantidades disponibles.")).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(label("Record payment", "Registrar pago")).assertIsDisplayed()
+    }
+
+    @Test fun assistantLabelsAndRetainedFeedbackAreLocalized() {
+        var transcript by mutableStateOf(false)
+        compose.setContent {
+            Localized {
+                val state = AssistantUiState(
+                    open = true, unit = unit,
+                    messages = if (transcript) listOf(ChatMessage("Estoque?", true), ChatMessage("Há 2 produtos.", false)) else emptyList(),
+                    error = if (transcript) UiText(R.string.assistant_uncertain_outcome) else null
+                )
+                AssistantScreen(state, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText(label("Hello! How can I help?", "¡Hola! ¿Cómo puedo ayudar?")).assertIsDisplayed()
+        compose.onNodeWithText(label("Check inventory", "Consultar inventario")).assertIsDisplayed()
+        compose.onNodeWithText("Loja Centro").assertIsDisplayed()
+        compose.runOnIdle { transcript = true }
+        compose.onNodeWithText("Estoque?").assertIsDisplayed()
+        compose.onNodeWithText("Há 2 produtos.").assertIsDisplayed()
+        compose.onNodeWithText(label(
+            "The outcome could not be confirmed. Check inventory before requesting another movement.",
+            "No se pudo confirmar el resultado. Consulta el inventario antes de solicitar otro movimiento."
+        )).assertIsDisplayed()
     }
 
     @Test fun resourcesFallbackPluralsAndReceiptsPreserveBusinessData() {

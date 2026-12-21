@@ -11,6 +11,7 @@ allowed = {
     ":feature:home": {":core:model", ":core:ui"},
     ":feature:commerce": {":core:model", ":core:ui"},
     ":feature:sales": {":core:model", ":core:ui"},
+    ":feature:assistant": {":core:model", ":core:ui"},
 }
 pattern = re.compile(r'\b(?:api|implementation|compileOnly|runtimeOnly)\s*\(\s*project\s*\(\s*"(:[^"]+)"')
 violations = []

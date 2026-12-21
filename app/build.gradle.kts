@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:commerce"))
     implementation(project(":feature:sales"))
+    implementation(project(":feature:assistant"))
 
     implementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
