@@ -45,8 +45,6 @@ fun AssistantScreen(
     BackHandler(onBack = onBack)
     var clearDialogVisible by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val lowStock = stringResource(R.string.assistant_low_stock_prompt)
-    val entry = stringResource(R.string.assistant_entry_prompt)
     val hasMessages = state.messages.isNotEmpty()
     val rows = state.messages.size + (if (state.sending) 1 else 0) + (if (state.error != null) 1 else 0)
     LaunchedEffect(rows) {
@@ -105,8 +103,6 @@ fun AssistantScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(stringResource(R.string.assistant_welcome), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.assistant_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Suggestion(R.string.assistant_low_stock_title, lowStock) { onEdit(lowStock) }
-                            Suggestion(R.string.assistant_entry_title, entry) { onEdit(entry) }
                         }
                     }
                 }
@@ -152,19 +148,6 @@ fun AssistantScreen(
                 Button(onClick = onSend, enabled = state.canSend, modifier = Modifier.heightIn(min = 52.dp).testTag("assistant-send")) {
                     Text(stringResource(R.string.assistant_send))
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Suggestion(title: Int, prompt: String, onClick: () -> Unit) {
-    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.ic_product), null, tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(stringResource(title), fontWeight = FontWeight.SemiBold)
-                Text(prompt, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         }
     }

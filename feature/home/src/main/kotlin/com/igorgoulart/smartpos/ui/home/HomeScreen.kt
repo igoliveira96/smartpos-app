@@ -282,9 +282,6 @@ private fun UnitCard(state: HomeUiState, enabled: Boolean, onClick: () -> Unit) 
                 )
                 Text(state.selectedUnit?.code ?: if (state.profile == null) "" else stringResource(R.string.request_access), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (canSwitch || canOpenEmpty) {
-                Text(stringResource(if (canSwitch) R.string.change_location_action else R.string.locations), color = WindowsBlue, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            }
         }
     }
 }
