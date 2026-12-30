@@ -1,15 +1,26 @@
 package com.igorgoulart.smartpos.ui.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,6 +73,23 @@ internal fun SaleCatalogScreen(
 ) {
     val ready = catalog.available && !auth.busy
     val quantities = catalog.draft.lines.associate { it.product.id to it.quantity }
+    val gridState = rememberLazyGridState()
+    var showAssistant by remember { mutableStateOf(true) }
+    LaunchedEffect(gridState, catalog.query) {
+        showAssistant = true
+        var previous = gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset
+        snapshotFlow {
+            Triple(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset, gridState.isScrollInProgress)
+        }.collect { (index, offset, scrolling) ->
+            val current = index to offset
+            if (index == 0 && offset == 0) {
+                showAssistant = true
+            } else if (scrolling && current != previous) {
+                showAssistant = index < previous.first || (index == previous.first && offset < previous.second)
+            }
+            previous = current
+        }
+    }
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onMenu) {
@@ -105,6 +133,7 @@ internal fun SaleCatalogScreen(
             }
         } else {
             LazyVerticalGrid(
+                state = gridState,
                 columns = GridCells.Adaptive(minSize = 136.dp),
                 modifier = Modifier.weight(1f).fillMaxWidth().testTag("home-product-grid"),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -122,14 +151,22 @@ internal fun SaleCatalogScreen(
             Text(stringResource(R.string.total_limit_exceeded), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
         }
         if (onAssistant != null) {
-            ExtendedFloatingActionButton(
-                onClick = onAssistant,
-                icon = { Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null) },
-                text = { Text(stringResource(R.string.assistant_title)) },
-                containerColor = WindowsBlue,
-                contentColor = Color.White,
-                modifier = Modifier.align(Alignment.End).padding(bottom = 12.dp).testTag("home-assistant")
-            )
+            Box(Modifier.fillMaxWidth().height(68.dp), contentAlignment = Alignment.TopEnd) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showAssistant,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    FloatingActionButton(
+                        onClick = onAssistant,
+                        containerColor = WindowsBlue,
+                        contentColor = Color.White,
+                        modifier = Modifier.testTag("home-assistant")
+                    ) {
+                        Icon(painterResource(R.drawable.ic_sparkle), contentDescription = stringResource(R.string.assistant_title))
+                    }
+                }
+            }
         }
         HorizontalDivider(color = HomeBorder)
         Row(

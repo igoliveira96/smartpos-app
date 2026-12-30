@@ -174,7 +174,7 @@ class LocalizationTest(private val language: String) {
             }
         }
         compose.onNodeWithText(label("Hello! How can I help?", "¡Hola! ¿Cómo puedo ayudar?")).assertIsDisplayed()
-        compose.onNodeWithText(label("Check inventory", "Consultar inventario")).assertIsDisplayed()
+        compose.onNodeWithText(label("Check inventory", "Consultar inventario")).assertDoesNotExist()
         compose.onNodeWithText("Loja Centro").assertIsDisplayed()
         compose.runOnIdle { transcript = true }
         compose.onNodeWithText("Estoque?").assertIsDisplayed()
